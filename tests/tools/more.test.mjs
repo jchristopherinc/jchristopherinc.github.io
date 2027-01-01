@@ -32,12 +32,12 @@ test('every path through the meeting questions ends in a verdict, and every verd
 });
 
 test('the WebMCP actions answer and refuse bad input', async () => {
-  assert.deepEqual(await run('subscription_cost', { subscriptions: [{ price: 100, per: 'month' }, { price: 50, per: 'month', cancel: true }] }), { monthly: 100, yearly: 1200, tenYears: 12000, savedYearlyByCancelling: 600 });
-  await assert.rejects(run('subscription_cost', {}), RangeError);
-  assert.match((await run('family_line', { birthYear: 1995, yearsAgo: 572 })).ancestor, /^Your great ×2\d grandmother$/);
-  await assert.rejects(run('family_line', { birthYear: 1995, yearsAgo: -1 }), RangeError);
-  assert.equal((await run('need_a_meeting', {})).nextQuestion, 'personal');
-  assert.match((await run('need_a_meeting', { personal: false, together: false, know: false })).verdict, /let it go/);
-  const tool = tools.find((item) => item.name === 'need_a_meeting');
+  assert.deepEqual(await run('calculate_subscription_cost', { subscriptions: [{ price: 100, per: 'month' }, { price: 50, per: 'month', cancel: true }] }), { monthly: 100, yearly: 1200, tenYears: 12000, savedYearlyByCancelling: 600 });
+  await assert.rejects(run('calculate_subscription_cost', {}), RangeError);
+  assert.match((await run('find_ancestor_alive_then', { birthYear: 1995, yearsAgo: 572 })).ancestor, /^Your great ×2\d grandmother$/);
+  await assert.rejects(run('find_ancestor_alive_then', { birthYear: 1995, yearsAgo: -1 }), RangeError);
+  assert.equal((await run('check_if_meeting_needed', {})).nextQuestion, 'personal');
+  assert.match((await run('check_if_meeting_needed', { personal: false, together: false, know: false })).verdict, /let it go/);
+  const tool = tools.find((item) => item.name === 'check_if_meeting_needed');
   for (const [id, { ask }] of Object.entries(questions)) { assert.ok(tool.inputSchema.properties[id]); if (id !== 'outcome') assert.equal(tool.inputSchema.properties[id].description, ask); }
 });

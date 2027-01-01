@@ -34,7 +34,7 @@ test('greetings read naturally', () => {
 });
 
 test('the WebMCP action offers the same interests', async () => {
-  const tool = tools.find((item) => item.name === 'common_ground');
+  const tool = tools.find((item) => item.name === 'find_common_ground');
   assert.deepEqual(tool.inputSchema.properties.interests.items.enum, topics.map((topic) => topic.id));
   assert.equal((await tool.execute({})).shared.length, topics.length);
   assert.deepEqual((await tool.execute({ interests: ['history'] })).shared.map((item) => item.interest), ['History']);

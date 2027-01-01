@@ -26,14 +26,26 @@ const ILLUSTRATION = 'An illustration, not financial advice.';
 
 export const tools = [
   {
-    name: 'about_christopher', title: 'About Christopher',
+    name: 'get_site_overview', title: 'What this site offers',
+    description: 'Get an overview of christopher.in: whose site it is, its main sections, and every interactive tool and lesson with its category, a one-line summary and a link.',
+    inputSchema: object(),
+    execute: async () => {
+      const page = new DOMParser().parseFromString(await get('tools/', 'text'), 'text/html'); const { INTRO, LINKEDIN } = await me(); const words = (node) => node?.textContent.replace(/\s+/g, ' ').trim() || '';
+      const interactive = [...page.querySelectorAll('.tools-group')].flatMap((group) => [...group.querySelectorAll('.tools-item')].map((item) => ({ category: words(group.querySelector('.tools-group__name')), name: words(item.querySelector('h2')), summary: words(item.querySelector('small')), url: new URL(item.getAttribute('href'), site).href })));
+      if (!interactive.length) throw new Error('The list of tools could not be read.');
+      const sections = [['about/', 'Whoami', 'Who Christopher is, his work and his interests'], ['tools/', 'Tools', 'Free interactive tools and lessons'], ['blog/', 'Blog', 'Posts he has written'], ['books/', 'Books', 'Books he has finished, with his ratings']].map(([path, name, summary]) => ({ name, summary, url: new URL(path, site).href }));
+      return { about: INTRO, sections, interactive, contact: LINKEDIN };
+    }
+  },
+  {
+    name: 'get_about_christopher', title: 'About Christopher',
     description: 'Get Christopher’s own introduction: his work, background and interests.',
     inputSchema: object(),
     execute: async () => ({ url: new URL('about/', site).href, text: await prose('about/') })
   },
   {
-    name: 'common_ground', title: 'What you have in common with Christopher',
-    description: 'Introduce Christopher to the user through interests they share. Give the interests the user has mentioned; leave them out to get everything. Returns who he is, a fact and a link for each shared interest, and a greeting the user can send him themselves.',
+    name: 'find_common_ground', title: 'What you have in common with Christopher',
+    description: 'Introduce Christopher to the user through interests they share. Covers every interest when none are given. Returns who he is, a fact and a link for each shared interest, and a short greeting draft, which is not sent.',
     inputSchema: object({ interests: { type: 'array', description: 'Interests the user has.', uniqueItems: true, items: { type: 'string', enum: ['java', 'javascript', 'elixir', 'startups', 'teams', 'people-and-technology', 'history', 'human-evolution', 'psychology', 'personal-finance', 'fiction', 'writing'] } } }),
     execute: async ({ interests } = {}) => {
       const { topics, commonGround, hello, INTRO, LINKEDIN } = await me();
@@ -50,17 +62,17 @@ export const tools = [
   },
   {
     name: 'read_post', title: 'Read a blog post',
-    description: 'Get the full text of one blog post. Use list_posts first to find its slug.',
-    inputSchema: object({ slug: { type: 'string', description: 'The post’s slug, from list_posts.' } }, ['slug']),
+    description: 'Get the title, date, link and full text of one blog post.',
+    inputSchema: object({ slug: { type: 'string', description: 'The post’s slug, as returned by list_posts.' } }, ['slug']),
     execute: async ({ slug }) => {
       const post = (await posts()).find((item) => item.slug === slug);
-      if (!post) throw new RangeError('No post has that slug. Use list_posts to see them.');
+      if (!post) throw new RangeError('No post has that slug. list_posts returns the valid ones.');
       return { title: post.title, date: post.date, url: post.url, text: await prose(post.path) };
     }
   },
   {
     name: 'search_books', title: 'Search Christopher’s books',
-    description: 'Search the books Christopher has finished, with the rating he gave each one. Leave everything out to list them all. A null rating means he did not rate it.',
+    description: 'Search the books Christopher has finished, with the rating he gave each one. Returns all of them when no filter is given. A null rating means he did not rate it.',
     inputSchema: object({ query: { type: 'string', description: 'Words from a title or author.' }, minRating: int('Only books he rated this or higher.', 1, 5) }),
     execute: async ({ query = '', minRating = 0 } = {}) => {
       const { books } = await get('assets/data/books.json', 'json'); const words = String(query).toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -78,7 +90,7 @@ export const tools = [
     }
   },
   {
-    name: 'price_in_work_hours', title: 'Price in work hours',
+    name: 'convert_price_to_work_hours', title: 'Price in work hours',
     description: 'Convert a price into the hours someone must work to pay for it.',
     inputSchema: object({ price: num(`Price, ${rupees}.`, 0, 1e9), monthlyPay: num(`Monthly take-home pay, ${rupees}.`, 1, 1e9), weeklyHours: num('Hours worked a week. Usually 40 to 45.', 1, 100) }, ['price', 'monthlyPay', 'weeklyHours']),
     execute: async ({ price, monthlyPay, weeklyHours }) => {
@@ -87,16 +99,16 @@ export const tools = [
     }
   },
   {
-    name: 'cost_of_waiting', title: 'Cost of waiting to save',
-    description: `Compare saving a monthly amount from today with starting some years later. The growth rate is the user’s assumption, so ask for it rather than choosing one. ${ILLUSTRATION}`,
-    inputSchema: object({ monthly: num(`Saved every month, ${rupees}.`, 0, 1e8), years: num('Years until the money is needed.', 1, 60), growthRate: num('Assumed yearly growth, in percent.', 0, 30), delayYears: num('Years waited before starting. Not more than years.', 0, 60) }, ['monthly', 'years', 'growthRate', 'delayYears']),
+    name: 'compare_saving_now_or_later', title: 'Cost of waiting to save',
+    description: `Compare saving a monthly amount from today with starting some years later. Returns both final amounts and the difference. The growth rate is an assumption, not a forecast. ${ILLUSTRATION}`,
+    inputSchema: object({ monthly: num(`Saved every month, ${rupees}.`, 0, 1e8), years: num('Years until the money is needed.', 1, 60), growthRate: num('Assumed yearly growth, in percent. A personal assumption with no default.', 0, 30), delayYears: num('Years waited before starting. Not more than years.', 0, 60) }, ['monthly', 'years', 'growthRate', 'delayYears']),
     execute: async ({ monthly, years, growthRate, delayYears }) => {
       const r = (await calc()).costOfWaiting({ monthly, rate: growthRate, years, delay: delayYears });
       return { startToday: round(r.now), startLater: round(r.later), costOfWaiting: round(r.gap), depositsSkipped: round(r.unpaid), growthMissed: round(r.gap - r.unpaid) };
     }
   },
   {
-    name: 'loan_prepayment', title: 'Loan prepayment',
+    name: 'calculate_loan_prepayment', title: 'Loan prepayment',
     description: `Work out how many months and how much interest an extra monthly payment saves on a fixed-rate loan. Ignores prepayment charges. ${ILLUSTRATION}`,
     inputSchema: object({ principal: num(`Loan left to pay, ${rupees}.`, 1, 1e10), interestRate: num('Yearly interest, in percent.', 0, 40), years: num('Years left.', 1, 40), extraMonthly: num(`Extra paid each month, ${rupees}.`, 0, 1e9) }, ['principal', 'interestRate', 'years', 'extraMonthly']),
     execute: async ({ principal, interestRate, years, extraMonthly }) => {
@@ -105,16 +117,16 @@ export const tools = [
     }
   },
   {
-    name: 'books_left_to_read', title: 'Books left to read',
+    name: 'estimate_books_left_to_read', title: 'Books left to read',
     description: 'Estimate how many more books someone will read by an age they choose.',
-    inputSchema: object({ age: num('Current age.', 1, 120), booksPerYear: num('Books read a year.', 0, 365), untilAge: num('Age to keep reading until. The user’s choice, not a prediction.', 1, 120) }, ['age', 'booksPerYear', 'untilAge']),
+    inputSchema: object({ age: num('Current age.', 1, 120), booksPerYear: num('Books read a year.', 0, 365), untilAge: num('Last age to count. A chosen number, not a life expectancy.', 1, 120) }, ['age', 'booksPerYear', 'untilAge']),
     execute: async ({ age, booksPerYear, untilAge }) => {
       const r = (await calc()).booksLeft({ age, until: untilAge, perYear: booksPerYear, more: 12 });
       return { books: r.books, withOneMoreAMonth: r.withMore, years: r.years };
     }
   },
   {
-    name: 'history_clock', title: 'Human history as one day',
+    name: 'place_on_history_clock', title: 'Human history as one day',
     description: 'Place a moment on a 24-hour clock where midnight is 300,000 years ago, when our species appears, and the next midnight is now.',
     inputSchema: object({ yearsAgo: num('How many years ago it happened.', 0, 300000) }, ['yearsAgo']),
     execute: async ({ yearsAgo }) => {
@@ -125,7 +137,7 @@ export const tools = [
     }
   },
   {
-    name: 'meeting_cost', title: 'Meeting cost',
+    name: 'calculate_meeting_cost', title: 'Meeting cost',
     description: 'Work out what a meeting costs in salary, over 52 weeks of 40 hours.',
     inputSchema: object({ people: int('People in the meeting.', 1, 500), averageSalary: num(`Average yearly salary, ${rupees}.`, 0, 1e10), minutes: num('Length of the meeting in minutes.', 0, 1440) }, ['people', 'averageSalary', 'minutes']),
     execute: async ({ people, averageSalary, minutes }) => {
@@ -135,8 +147,8 @@ export const tools = [
     }
   },
   {
-    name: 'subscription_cost', title: 'Subscription cost',
-    description: 'Add up subscriptions: the monthly, yearly and ten-year cost at today’s prices, and what cancelling some of them would save.',
+    name: 'calculate_subscription_cost', title: 'Subscription cost',
+    description: 'Calculate what a list of subscriptions costs per month, per year and over ten years at today’s prices, and how much less it would be without some of them. Only a calculation: no subscription is changed.',
     inputSchema: object({ subscriptions: { type: 'array', minItems: 1, maxItems: 100, description: 'The subscriptions.', items: object({ name: { type: 'string', description: 'What it is.' }, price: num(`Price each time it is paid, ${rupees}.`, 0, 1e7), per: { type: 'string', enum: ['month', 'year'], description: 'How often it is paid.' }, cancel: { type: 'boolean', description: 'True if the user would cancel it.' } }, ['price', 'per']) } }, ['subscriptions']),
     execute: async ({ subscriptions }) => {
       if (!Array.isArray(subscriptions) || !subscriptions.length || subscriptions.length > 100) throw new RangeError('Give between 1 and 100 subscriptions.');
@@ -145,7 +157,7 @@ export const tools = [
     }
   },
   {
-    name: 'family_line', title: 'Your family line',
+    name: 'find_ancestor_alive_then', title: 'Your family line',
     description: 'Estimate which of the user’s ancestors, going from mother to mother, was alive at a moment in the past. A rough average, not genealogy.',
     inputSchema: object({ birthYear: int('Year the user was born.', 1900, 3000), yearsAgo: num('How many years ago the moment was.', 0, 300000), generationYears: num('Years between generations. Defaults to 23, near the long-run average for mothers in a 2023 study.', 12, 60) }, ['birthYear', 'yearsAgo']),
     execute: async ({ birthYear, yearsAgo, generationYears = 23 }) => {
@@ -156,8 +168,8 @@ export const tools = [
     }
   },
   {
-    name: 'need_a_meeting', title: 'Does this need a meeting?',
-    description: 'Decide whether something needs a meeting. Returns the next question to ask the user, or a verdict with a draft message. Call it again with every answer so far. Do not guess answers.',
+    name: 'check_if_meeting_needed', title: 'Does this need a meeting?',
+    description: 'Check whether something needs a meeting, from up to six yes-or-no answers. Returns a verdict with a draft message, or the next unanswered question when the answers so far are not enough. Nothing is remembered between calls.',
     inputSchema: object(Object.fromEntries(Object.entries({ personal: 'Is it personal?', together: 'Do people need to work something out together?', know: 'Does anyone need to know about it?', writing: 'Could comments on a document settle it?', deciders: 'Can the people who decide be there?', outcome: 'Can the user say in one sentence what will have been decided by the end?' }).map(([id, description]) => [id, { type: 'boolean', description }]))),
     execute: async (answers = {}) => {
       const { decide, questions } = await decisions(); const { question, verdict } = decide(answers);
@@ -196,8 +208,8 @@ export const tools = [
   },
   {
     name: 'simulate_small_world', title: 'Simulate six degrees of separation',
-    description: 'Put 1,000 people in a circle, each knowing their ten nearest neighbours, then add random friendships. Returns the average steps between people before and after. A random teaching model.',
-    inputSchema: object({ friendships: int('Random friendships to add.', 0, 1000) }, ['friendships']),
+    description: 'Calculate how random friendships shrink a simulated world of 1,000 people who otherwise know only their ten nearest neighbours. Returns the average steps between people with and without those friendships. A random teaching model.',
+    inputSchema: object({ friendships: int('Number of random friendships in the simulation.', 0, 1000) }, ['friendships']),
     execute: async ({ friendships }) => {
       if (!Number.isInteger(friendships) || friendships < 0 || friendships > 1000) throw new RangeError('friendships must be a whole number from 0 to 1000.');
       const { ring, befriend, apart } = await import('../tools/small-world.mjs'); const friends = ring(); const before = apart(friends); for (let i = 0; i < friendships; i++) befriend(friends);

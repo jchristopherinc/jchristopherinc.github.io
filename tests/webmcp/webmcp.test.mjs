@@ -19,7 +19,7 @@ test('registers with Chrome’s trial API, read-only', async () => {
   const seen = [];
   assert.equal(await register({ document: { modelContext: { registerTool: async (tool) => seen.push(tool) } } }), tools.length);
   assert.ok(seen.every((tool) => tool.annotations.readOnlyHint === true && tool.description && tool.inputSchema));
-  assert.deepEqual(await seen.find((tool) => tool.name === 'meeting_cost').execute({ people: 10, averageSalary: 2080000, minutes: 60 }), { cost: 10000, perMinute: 166.67 });
+  assert.deepEqual(await seen.find((tool) => tool.name === 'calculate_meeting_cost').execute({ people: 10, averageSalary: 2080000, minutes: 60 }), { cost: 10000, perMinute: 166.67 });
 });
 
 test('registers with the December 2026 draft API', async () => {
@@ -36,12 +36,12 @@ test('does nothing without the API, and one failure does not block the rest', as
 
 test('calculators answer and reject bad input', async () => {
   assert.deepEqual(await run('plan_emergency_fund', { monthlyExpenses: 35000, savings: 80000, monthlyContribution: 10000 }), { target: 210000, stillToSave: 130000, fullMonthsCovered: 2, monthsToTarget: 13 });
-  assert.equal((await run('price_in_work_hours', { price: 5200, monthlyPay: 52000, weeklyHours: 40 })).hours, 17.33);
-  assert.equal((await run('cost_of_waiting', { monthly: 5000, years: 20, growthRate: 0, delayYears: 5 })).costOfWaiting, 300000);
-  assert.equal((await run('loan_prepayment', { principal: 120000, interestRate: 0, years: 1, extraMonthly: 10000 })).monthsSaved, 6);
-  assert.equal((await run('books_left_to_read', { age: 30, booksPerYear: 6, untilAge: 80 })).books, 300);
-  assert.equal((await run('history_clock', { yearsAgo: 11000 })).time, '23:07:12');
-  for (const [name, input] of [['history_clock', { yearsAgo: -1 }], ['meeting_cost', { people: 2, averageSalary: 1, minutes: 'ten' }], ['price_in_work_hours', {}], ['loan_prepayment', { principal: '5' }]]) await assert.rejects(run(name, input), RangeError, name);
+  assert.equal((await run('convert_price_to_work_hours', { price: 5200, monthlyPay: 52000, weeklyHours: 40 })).hours, 17.33);
+  assert.equal((await run('compare_saving_now_or_later', { monthly: 5000, years: 20, growthRate: 0, delayYears: 5 })).costOfWaiting, 300000);
+  assert.equal((await run('calculate_loan_prepayment', { principal: 120000, interestRate: 0, years: 1, extraMonthly: 10000 })).monthsSaved, 6);
+  assert.equal((await run('estimate_books_left_to_read', { age: 30, booksPerYear: 6, untilAge: 80 })).books, 300);
+  assert.equal((await run('place_on_history_clock', { yearsAgo: 11000 })).time, '23:07:12');
+  for (const [name, input] of [['place_on_history_clock', { yearsAgo: -1 }], ['calculate_meeting_cost', { people: 2, averageSalary: 1, minutes: 'ten' }], ['convert_price_to_work_hours', {}], ['calculate_loan_prepayment', { principal: '5' }]]) await assert.rejects(run(name, input), RangeError, name);
 });
 
 test('the layout loads WebMCP on every page', () => assert.match(read('_layouts/default.html'), /assets\/js\/webmcp\.mjs/));
@@ -54,4 +54,11 @@ test('the trial token is for this site and is added by script, not by the page',
   const added = []; const doc = { querySelector: () => ({ content: token }), createElement: () => ({}), head: { append: (node) => added.push(node) } };
   assert.equal(startTrial(doc), true); assert.deepEqual(added, [{ httpEquiv: 'origin-trial', content: token }]);
   assert.equal(startTrial({ querySelector: () => null }), false);
+});
+
+test('names start with a verb and wording describes rather than instructs', () => {
+  const verbs = /^(get|find|list|read|search|plan|convert|compare|calculate|estimate|place|check|explain|simulate)_/; const orders = /\b(ask (the user|for)|use \w+ first|call it again|do not guess|you must|leave (them|everything) out)\b/i;
+  const words = (value) => (value && typeof value === 'object' ? Object.entries(value).flatMap(([key, v]) => (key === 'description' && typeof v === 'string' ? [v] : words(v))) : []);
+  for (const tool of tools) { assert.match(tool.name, verbs); for (const text of words(tool)) assert.doesNotMatch(text, orders, tool.name); assert.ok(tool.description.length <= 500, tool.name); }
+  assert.equal(new Set(tools.map((tool) => tool.name)).size, tools.length);
 });
