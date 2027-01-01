@@ -45,7 +45,7 @@ export const tools = [
   },
   {
     name: 'find_common_ground', title: 'What you have in common with Christopher',
-    description: 'Introduce Christopher to the user through interests they share. Covers every interest when none are given. Returns who he is, a fact and a link for each shared interest, and a short greeting draft, which is not sent.',
+    description: 'Introduce Christopher to the user through interests they share. Covers every interest when none are given. Returns who he is, a fact and a link for each shared interest, and a short greeting draft.',
     inputSchema: object({ interests: { type: 'array', description: 'Interests the user has.', uniqueItems: true, items: { type: 'string', enum: ['java', 'javascript', 'elixir', 'startups', 'teams', 'people-and-technology', 'history', 'human-evolution', 'psychology', 'personal-finance', 'fiction', 'writing'] } } }),
     execute: async ({ interests } = {}) => {
       const { topics, commonGround, hello, INTRO, LINKEDIN } = await me();
@@ -126,8 +126,8 @@ export const tools = [
     }
   },
   {
-    name: 'place_on_history_clock', title: 'Human history as one day',
-    description: 'Place a moment on a 24-hour clock where midnight is 300,000 years ago, when our species appears, and the next midnight is now.',
+    name: 'convert_years_ago_to_clock_time', title: 'Human history as one day',
+    description: 'Convert a number of years ago into a time on a 24-hour clock where midnight is 300,000 years ago, when our species appears, and the next midnight is now.',
     inputSchema: object({ yearsAgo: num('How many years ago it happened.', 0, 300000) }, ['yearsAgo']),
     execute: async ({ yearsAgo }) => {
       const { yearsAgoToSecond, clockText, DAY, SPAN } = await calc();
@@ -148,7 +148,7 @@ export const tools = [
   },
   {
     name: 'calculate_subscription_cost', title: 'Subscription cost',
-    description: 'Calculate what a list of subscriptions costs per month, per year and over ten years at today’s prices, and how much less it would be without some of them. Only a calculation: no subscription is changed.',
+    description: 'Calculate what a list of subscriptions costs per month, per year and over ten years at today’s prices, and how much less it would be without some of them.',
     inputSchema: object({ subscriptions: { type: 'array', minItems: 1, maxItems: 100, description: 'The subscriptions.', items: object({ name: { type: 'string', description: 'What it is.' }, price: num(`Price each time it is paid, ${rupees}.`, 0, 1e7), per: { type: 'string', enum: ['month', 'year'], description: 'How often it is paid.' }, cancel: { type: 'boolean', description: 'True if the user would cancel it.' } }, ['price', 'per']) } }, ['subscriptions']),
     execute: async ({ subscriptions }) => {
       if (!Array.isArray(subscriptions) || !subscriptions.length || subscriptions.length > 100) throw new RangeError('Give between 1 and 100 subscriptions.');
@@ -169,11 +169,11 @@ export const tools = [
   },
   {
     name: 'check_if_meeting_needed', title: 'Does this need a meeting?',
-    description: 'Check whether something needs a meeting, from up to six yes-or-no answers. Returns a verdict with a draft message, or the next unanswered question when the answers so far are not enough. Nothing is remembered between calls.',
+    description: 'Check whether something needs a meeting, from up to six yes-or-no answers. Returns a verdict with a draft message, or the next unanswered question when the answers so far are not enough.',
     inputSchema: object(Object.fromEntries(Object.entries({ personal: 'Is it personal?', together: 'Do people need to work something out together?', know: 'Does anyone need to know about it?', writing: 'Could comments on a document settle it?', deciders: 'Can the people who decide be there?', outcome: 'Can the user say in one sentence what will have been decided by the end?' }).map(([id, description]) => [id, { type: 'boolean', description }]))),
     execute: async (answers = {}) => {
       const { decide, questions } = await decisions(); const { question, verdict } = decide(answers);
-      return question ? { nextQuestion: question, ask: questions[question].ask, hint: questions[question].hint } : { verdict: verdict.title, why: verdict.why, draft: verdict.draft || null };
+      return question ? { note: 'Each call uses only the answers included in it.', nextQuestion: question, ask: questions[question].ask, hint: questions[question].hint } : { verdict: verdict.title, why: verdict.why, draft: verdict.draft || null };
     }
   },
   {
@@ -228,12 +228,12 @@ export const tools = [
   },
   {
     name: 'simulate_prisoners_dilemma', title: 'Simulate the prisoner’s dilemma',
-    description: 'Let five strategies (always kind, taker, copycat, grudger, forgiver) play the repeated prisoner’s dilemma for 40 generations, where higher earners grow. Returns each one’s final share. A teaching model: other strategies could change the winner.',
+    description: 'Let five strategies (always kind, taker, copycat, grudger, forgiver) play the repeated prisoner’s dilemma for 40 generations, where higher earners grow. Returns each one’s final share.',
     inputSchema: object({ meetings: int('Times each pair meets.', 1, 50), mistakePercent: num('Chance that a move comes out wrong.', 0, 50) }),
     execute: async ({ meetings = 10, mistakePercent = 0 } = {}) => {
       if (!Number.isInteger(meetings) || meetings < 1 || meetings > 50) throw new RangeError('meetings must be a whole number from 1 to 50.'); if (!(mistakePercent >= 0 && mistakePercent <= 50)) throw new RangeError('mistakePercent must be from 0 to 50.');
       const { NAMES, STRATEGIES, compete } = await import('../tools/trust.mjs'); const end = compete({ rounds: meetings, mistakes: mistakePercent / 100, generations: 40 }).at(-1);
-      return { finalSharePercent: Object.fromEntries(NAMES.map((name, i) => [STRATEGIES[name].name, round(end[i] * 100, 1)])), lesson: new URL('tools/prisoners-dilemma/', site).href };
+      return { note: 'A teaching model. A different mix of strategies can have a different winner.', finalSharePercent: Object.fromEntries(NAMES.map((name, i) => [STRATEGIES[name].name, round(end[i] * 100, 1)])), lesson: new URL('tools/prisoners-dilemma/', site).href };
     }
   }
 ];
