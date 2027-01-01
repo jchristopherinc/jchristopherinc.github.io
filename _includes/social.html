@@ -1,0 +1,15 @@
+{%- assign about = page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 -%}
+{%- assign name = page.title | default: site.title -%}{%- if page.url == '/' %}{% assign name = 'Christopher' %}{% endif -%}
+{%- assign home = '/' | absolute_url -%}{%- assign card = '/assets/share.png' | absolute_url -%}
+<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta property="og:title" content="{{ name | escape }}">
+  <meta property="og:description" content="{{ about | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ card }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Christopher, a software engineer in Chennai">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if page.url == '/' or page.url == '/about/' %}<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":{{ home | append: '#christopher' | jsonify }},"name":"Christopher","url":{{ home | jsonify }},"jobTitle":"Founding Principal Software Engineer","worksFor":{"@type":"Organization","name":"ZEPIC","url":"https://zepic.com"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Bannari Amman Institute of Technology"},"address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"knowsAbout":["Java","JavaScript","Elixir","History","Human evolution","Psychology","How people interact with technology","Personal finance"],"sameAs":["https://github.com/jchristopherinc","https://twitter.com/jchristopherinc","https://in.linkedin.com/in/jchristopherinc"]},{"@type":"WebSite","@id":{{ home | append: '#site' | jsonify }},"name":{{ site.title | jsonify }},"alternateName":"christopher.in","url":{{ home | jsonify }},"inLanguage":"en","description":"Christopher’s personal site: blog posts, books he has read, and free interactive tools and lessons.","author":{"@id":{{ home | append: '#christopher' | jsonify }}}}]}</script>
+  {% elsif page.layout == 'post' %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"datePublished":{{ page.date | date_to_xmlschema | jsonify }},"url":{{ page.url | absolute_url | jsonify }},"image":{{ card | jsonify }},"author":{"@type":"Person","@id":{{ home | append: '#christopher' | jsonify }},"name":"Christopher","url":{{ home | jsonify }}}}</script>{% endif %}

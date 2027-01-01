@@ -2,6 +2,7 @@
 layout: page
 title: whoami
 permalink: /about/
+excerpt: "Christopher is a Founding Principal Software Engineer at ZEPIC, based in Chennai. His work, background and interests."
 ---
 
 Hello 👋

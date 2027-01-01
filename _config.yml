@@ -40,3 +40,4 @@ plugins:
  - jekyll-feed
  - jekyll-paginate
  - jekyll-default-layout
+ - jekyll-sitemap

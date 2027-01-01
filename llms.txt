@@ -1,0 +1,40 @@
+---
+layout: null
+permalink: /llms.txt
+sitemap: false
+---
+# Christopher
+
+> The personal site of Christopher, a software engineer in Chennai, India. It has his blog, the books he has read, and free interactive tools and lessons about money, science, history, people and work.
+
+Christopher is a Founding Principal Software Engineer at ZEPIC. Before that he was a Staff Engineer at Freshworks, where he worked on Freshchat. The views here are his own, not his employer's.
+
+## When to use this site
+
+- To find out who Christopher is, what he works on and how to reach him
+- To read his posts, or see which books he has finished and how he rated them
+- To work out something simple in Indian rupees: an emergency fund, a loan prepayment, the cost of waiting to save, subscriptions or a meeting
+- To explain an idea by letting someone play with it, such as the three-body problem, natural selection or the prisoner's dilemma
+
+It is not a source of financial advice. The calculators are illustrations, and the lessons are simplified models that say what they leave out. Nothing here needs an account or a payment.
+
+In a browser that supports WebMCP, every page registers read-only tools. `get_site_overview` lists what is available.
+
+## About
+
+- [Whoami]({{ '/about/' | absolute_url }}): His work, background and interests
+- [Contact]({{ '/contact/' | absolute_url }}): LinkedIn, Twitter and GitHub
+- [Privacy]({{ '/privacy/' | absolute_url }}): What the site stores and which services it uses
+
+## Tools and lessons
+
+- [All tools]({{ '/tools/' | absolute_url }}): Every tool and lesson, by category
+{% assign pages = site.pages | sort: 'url' %}{% for page in pages %}{% if page.url contains '/tools/' or page.url == '/finance/' %}{% if page.url != '/tools/' and page.title %}- [{{ page.title }}]({{ page.url | absolute_url }}){% if page.excerpt %}: {{ page.excerpt | strip_html | normalize_whitespace }}{% endif %}
+{% endif %}{% endif %}{% endfor %}
+## Writing and reading
+
+- [Blog]({{ '/blog/' | absolute_url }}): Every post
+- [Books]({{ '/books/' | absolute_url }}): Books he has finished, with ratings
+- [Books as JSON]({{ '/assets/data/books.json' | absolute_url }}): The same list as data
+{% for post in site.posts %}- [{{ post.title }}]({{ post.url | absolute_url }}): Posted {{ post.date | date: '%-d %B %Y' }}
+{% endfor %}
