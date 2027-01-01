@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { tools, register } from '../../assets/js/webmcp.mjs';
+import { tools, register, startTrial } from '../../assets/js/webmcp.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const run = (name, input) => tools.find((tool) => tool.name === name).execute(input);
@@ -45,3 +45,13 @@ test('calculators answer and reject bad input', async () => {
 });
 
 test('the layout loads WebMCP on every page', () => assert.match(read('_layouts/default.html'), /assets\/js\/webmcp\.mjs/));
+
+test('the trial token is for this site and is added by script, not by the page', () => {
+  const token = read('_config.yml').match(/^webmcp_origin_trial: "([^"]+)"$/m)[1];
+  const details = JSON.parse(Buffer.from(token, 'base64').subarray(69).toString());
+  assert.equal(details.origin, 'https://christopher.in:443'); assert.equal(details.feature, 'WebMCP');
+  assert.doesNotMatch(read('_layouts/default.html'), /http-equiv="origin-trial"/);
+  const added = []; const doc = { querySelector: () => ({ content: token }), createElement: () => ({}), head: { append: (node) => added.push(node) } };
+  assert.equal(startTrial(doc), true); assert.deepEqual(added, [{ httpEquiv: 'origin-trial', content: token }]);
+  assert.equal(startTrial({ querySelector: () => null }), false);
+});

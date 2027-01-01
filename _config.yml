@@ -33,7 +33,8 @@ comments:                    # embed disqus or isso comments
 # WebMCP lets AI agents in the browser use this site's tools (assets/js/webmcp.mjs).
 # Chrome needs an origin trial token for christopher.in, from
 # https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241
-#webmcp_origin_trial: ""
+# This token expires on 25 May 2027. It is public: it appears in every page.
+webmcp_origin_trial: "AxzB+mop6rEd5PFdzUvTplHuLs/zqwURhSIHL+bPSCdY/FTUFn2ighb2Ou9+y+Z42MCThGNLvXr2Lkm9KuGynw4AAAB1eyJvcmlnaW4iOiJodHRwczovL2NocmlzdG9waGVyLmluOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MTEyMDMyMDAsImlzU3ViZG9tYWluIjp0cnVlLCJpc1RoaXJkUGFydHkiOnRydWV9"
 
 plugins: 
  - jekyll-feed

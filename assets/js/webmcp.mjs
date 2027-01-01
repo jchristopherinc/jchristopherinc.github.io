@@ -140,4 +140,13 @@ export async function register(view = globalThis) {
   return results.filter((result) => result.status === 'fulfilled').length;
 }
 
-if (typeof window !== 'undefined') register(window);
+// The token in _config.yml is a third-party one. Chrome rejects those in the page's own HTML
+// and accepts them only when an external script adds them, so this file does it.
+export function startTrial(doc) {
+  const token = doc.querySelector('meta[name="webmcp-origin-trial"]')?.content;
+  if (!token) return false;
+  const meta = doc.createElement('meta'); meta.httpEquiv = 'origin-trial'; meta.content = token;
+  doc.head.append(meta); return true;
+}
+
+if (typeof window !== 'undefined') { startTrial(document); register(window); }

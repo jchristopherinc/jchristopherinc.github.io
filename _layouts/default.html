@@ -3,7 +3,7 @@
 <head>
   <meta charset="{{ site.encoding | default: 'utf-8' }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% if site.webmcp_origin_trial %}<meta http-equiv="origin-trial" content="{{ site.webmcp_origin_trial | escape }}">{% endif %}
+  {% if site.webmcp_origin_trial %}<meta name="webmcp-origin-trial" content="{{ site.webmcp_origin_trial | escape }}">{% endif %}
   <meta name="color-scheme" content="light dark">
   <script>
     // Set the scene before first paint. Older saved scenes map onto day and night.
