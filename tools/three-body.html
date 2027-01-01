@@ -1,0 +1,27 @@
+---
+layout: default
+title: The three-body problem
+permalink: /tools/three-body/
+excerpt: "Two stars are easy to predict. Add one more and it all falls apart. Guess, watch and find out why."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="three-body">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>The <span style="white-space:nowrap">three-body</span> problem</h1><p class="lede">Two stars are easy to predict. Add one more and it all falls apart. Guess first, then watch.</p></header>
+  <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
+  <ol class="lessons" id="tb-steps" aria-label="Lessons"></ol>
+  <div class="tool__grid tool__grid--sky">
+    <section class="lesson" aria-label="Lesson">
+      <div id="tb-guess"><h2 class="ask" id="tb-ask" tabindex="-1"></h2><div class="options" id="tb-options"></div></div>
+      <div id="tb-answer" hidden><p class="lesson__mark" id="tb-mark"></p><h2 class="ask" id="tb-title" tabindex="-1"></h2><p class="lesson__say" id="tb-say"></p><p class="lesson__mark" id="tb-score" hidden></p><a class="text-link" id="tb-source" target="_blank" rel="noopener noreferrer" hidden></a></div>
+      <div class="bars" id="tb-bars" role="group" aria-label="How long the copies agree" hidden></div>
+      <p class="tool__buttons"><button type="button" class="button" id="tb-next" hidden></button></p>
+    </section>
+    <section class="stage stage--night sky" aria-label="Simulation">
+      <canvas id="tb-sky" role="img" aria-label="Stars moving under each other’s gravity"></canvas>
+      <div class="sky__bar"><p class="tool__buttons" id="tb-controls" hidden><button type="button" class="button" id="tb-play">Play</button><button type="button" class="text-link" id="tb-restart">Restart</button><button type="button" class="text-link" id="tb-shuffle" hidden>Shuffle</button></p><b id="tb-clock"></b></div>
+      <p class="sky__status" id="tb-status" role="status"></p>
+    </section>
+  </div>
+  <p class="tool__note">This is a real gravity simulation, flattened to two dimensions, with equal stars and no units. It rounds its numbers too, so late in a tangle it shows one possible future, not the only one.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/three-body.mjs' | relative_url }}"></script>

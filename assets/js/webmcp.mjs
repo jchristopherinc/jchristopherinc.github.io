@@ -163,6 +163,15 @@ export const tools = [
       const { decide, questions } = await decisions(); const { question, verdict } = decide(answers);
       return question ? { nextQuestion: question, ask: questions[question].ask, hint: questions[question].hint } : { verdict: verdict.title, why: verdict.why, draft: verdict.draft || null };
     }
+  },
+  {
+    name: 'explain_three_body_problem', title: 'Explain the three-body problem',
+    description: 'Get a short, sourced explanation of the three-body problem, with simulated times showing how little a more precise start helps, and a link to the interactive lesson.',
+    inputSchema: object(),
+    execute: async () => {
+      const [{ lessons, NUDGES, SCENES }, { partingTime }] = await Promise.all([import('../tools/three-body-lessons.mjs'), import('../tools/gravity.mjs')]);
+      return { lesson: new URL('tools/three-body/', site).href, points: lessons.filter((item) => item.ask).map(({ title, say, url }) => ({ title, text: say, source: url || null })), timeUntilCopiesPart: NUDGES.map(([by]) => ({ nudge: by, simulatedSeconds: round(partingTime(SCENES.tangle, by), 1) })) };
+    }
   }
 ];
 

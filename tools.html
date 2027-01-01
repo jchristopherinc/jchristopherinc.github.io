@@ -5,7 +5,7 @@ permalink: /tools/
 ---
 <section class="tools-page" aria-labelledby="tools-title">
   <h1 id="tools-title">Tools</h1>
-  <div class="chips tools-filter" id="tools-filter" role="group" aria-label="Show a category"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="me" aria-pressed="false">Me</button><button type="button" data-show="money" aria-pressed="false">Money</button><button type="button" data-show="books" aria-pressed="false">Books and history</button><button type="button" data-show="work" aria-pressed="false">Work</button></div>
+  <div class="chips tools-filter" id="tools-filter" role="group" aria-label="Show a category"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="me" aria-pressed="false">Me</button><button type="button" data-show="money" aria-pressed="false">Money</button><button type="button" data-show="books" aria-pressed="false">Books and history</button><button type="button" data-show="science" aria-pressed="false">Science</button><button type="button" data-show="work" aria-pressed="false">Work</button></div>
   <section class="tools-group" data-group="me" aria-labelledby="group-me">
     <h2 class="tools-group__name" id="group-me">Me</h2>
     <div class="tools-list">
@@ -54,6 +54,15 @@ permalink: /tools/
       <a class="tools-item tools-item--pink" href="{{ '/tools/family-line/' | relative_url }}">
         <span><h2>Your family line</h2><small>Your mother, her mother, her mother. Meet the one who was around for Gutenberg.</small></span>
         <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M4 108V62a16 16 0 0 1 32 0v46z" fill="#ff6b57"/><circle class="bobble" cx="20" cy="30" r="13" fill="#ff6b57"/><path d="M44 108V68a16 16 0 0 1 32 0v40z" fill="#17183b"/><circle class="bobble" cx="60" cy="37" r="13" fill="#17183b"/><path d="M84 108V58a16 16 0 0 1 32 0v50z" fill="#fff"/><circle class="bobble" cx="100" cy="27" r="13" fill="#fff"/></svg>
+      </a>
+    </div>
+  </section>
+  <section class="tools-group" data-group="science" aria-labelledby="group-science">
+    <h2 class="tools-group__name" id="group-science">Science</h2>
+    <div class="tools-list">
+      <a class="tools-item tools-item--night" href="{{ '/tools/three-body/' | relative_url }}">
+        <span><h2>The three-body problem</h2><small>Two stars are easy to predict. Add one more and it all falls apart.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 60C76 34 112 34 112 60S76 86 60 60 8 34 8 60s36 26 52 0z" fill="none" stroke="#5a5fb0" stroke-width="6"/><circle class="bobble" cx="60" cy="60" r="11" fill="#ffe07a"/><circle class="bobble" cx="106" cy="46" r="11" fill="#ff6b57"/><circle class="bobble" cx="14" cy="74" r="11" fill="#7be0b6"/></svg>
       </a>
     </div>
   </section>

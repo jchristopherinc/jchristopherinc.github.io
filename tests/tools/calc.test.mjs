@@ -65,7 +65,7 @@ test('meeting cost per second', () => {
 
 test('every tool is listed once, grouped, and never sends numbers anywhere', () => {
   const page = read('tools.html');
-  for (const slug of ['common-ground', 'subscriptions', 'family-line', 'need-a-meeting', 'work-hours', 'waiting', 'prepayment', 'books-left', 'history', 'meeting']) {
+  for (const slug of ['common-ground', 'subscriptions', 'family-line', 'need-a-meeting', 'three-body', 'work-hours', 'waiting', 'prepayment', 'books-left', 'history', 'meeting']) {
     assert.equal(page.split(`/tools/${slug}/`).length - 1, 1, slug);
     assert.match(read(`tools/${slug}.html`), new RegExp(`permalink: /tools/${slug}/`));
   }
