@@ -2,6 +2,7 @@
 // Everything here only reads public pages or calculates locally. Nothing is stored or sent elsewhere.
 const site = new URL('../../', import.meta.url);
 const calc = () => import('../tools/calc.mjs');
+const me = () => import('../tools/me.mjs');
 const planner = () => import('../finance/planner.mjs');
 const get = async (path, type) => {
   const response = await fetch(new URL(path, site));
@@ -28,6 +29,17 @@ export const tools = [
     description: 'Get Christopher’s own introduction: his work, background and interests.',
     inputSchema: object(),
     execute: async () => ({ url: new URL('about/', site).href, text: await prose('about/') })
+  },
+  {
+    name: 'common_ground', title: 'What you have in common with Christopher',
+    description: 'Introduce Christopher to the user through interests they share. Give the interests the user has mentioned; leave them out to get everything. Returns who he is, a fact and a link for each shared interest, and a greeting the user can send him themselves.',
+    inputSchema: object({ interests: { type: 'array', description: 'Interests the user has.', uniqueItems: true, items: { type: 'string', enum: ['java', 'javascript', 'elixir', 'startups', 'teams', 'people-and-technology', 'history', 'human-evolution', 'psychology', 'personal-finance', 'fiction', 'writing'] } } }),
+    execute: async ({ interests } = {}) => {
+      const { topics, commonGround, hello, INTRO, LINKEDIN } = await me();
+      if (interests !== undefined && !Array.isArray(interests)) throw new TypeError('interests must be a list.');
+      const shared = interests?.length ? commonGround(interests) : topics;
+      return { intro: INTRO, shared: shared.map(({ name, say, path }) => ({ interest: name, christopherSays: say, url: new URL(path, site).href })), suggestedGreeting: hello(interests?.length ? shared : []), linkedin: LINKEDIN };
+    }
   },
   {
     name: 'list_posts', title: 'List blog posts',

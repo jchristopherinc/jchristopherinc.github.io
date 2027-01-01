@@ -1,0 +1,31 @@
+---
+layout: default
+title: What we have in common
+permalink: /tools/common-ground/
+excerpt: "Pick what you're into and see where you and Christopher overlap."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="common-ground">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>What we have in common</h1><p class="lede">I’m Christopher, Founding Principal Software Engineer at ZEPIC. Tell me what you’re into.</p></header>
+  <noscript><p>This tool needs JavaScript. You can <a href="{{ '/about/' | relative_url }}">read about me</a> instead.</p></noscript>
+  <div class="tool__grid">
+    <div class="tool__controls">
+      <div class="chips chips--pick" id="cg-topics" role="group" aria-label="Things you’re into"></div>
+      <p class="tool__buttons"><button type="button" class="text-link" id="cg-clear" hidden>Start over</button></p>
+    </div>
+    <section class="stage stage--butter" aria-label="Result">
+      <div class="overlap" id="cg-overlap" aria-hidden="true"><span>You</span><span>Me</span><b id="cg-count"></b></div>
+      <h2 class="stage__big" id="cg-big" aria-live="polite"></h2>
+      <p id="cg-line"></p>
+      <ul class="shared" id="cg-shared"></ul>
+      <div class="later" id="cg-hello" hidden>
+        <label for="cg-message">Say hello. Change anything you like.</label>
+        <textarea id="cg-message" rows="4"></textarea>
+        <p class="tool__buttons"><button type="button" class="button" id="cg-copy">Copy message</button><a class="text-link" href="https://in.linkedin.com/in/jchristopherinc" target="_blank" rel="noopener noreferrer">Open my LinkedIn</a></p>
+        <p id="cg-status" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <p class="tool__note">Your picks and your message stay in this browser. Nothing is sent until you send it yourself.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>

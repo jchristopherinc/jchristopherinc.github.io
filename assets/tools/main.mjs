@@ -1,4 +1,5 @@
 import { workHours, costOfWaiting, futureValue, loanPlan, extraToFinish, booksLeft, yearsAgoToSecond, secondToYearsAgo, clockText, meetingRate, DAY } from './calc.mjs';
+import { topics, commonGround, hello, INTRO } from './me.mjs';
 
 const root = document.querySelector('[data-tool]');
 const $ = (id) => document.getElementById(id);
@@ -248,6 +249,31 @@ const tools = {
     });
     $('mc-reset').addEventListener('click', () => { clearInterval(timer); since = 0; total = 0; elapsed = 0; table.classList.remove('is-on'); text('mc-start', 'Start the clock'); show(); });
   }
+};
+tools['common-ground'] = () => {
+  const site = new URL('../../', import.meta.url); const WORDS = ['', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things', 'Seven things', 'Eight things', 'Nine things', 'Ten things', 'Eleven things', 'All twelve things'];
+  const picked = new Set(); const cards = new Map(); let drafted = '';
+  for (const topic of topics) {
+    const chip = make('button', '', topic.name); chip.type = 'button'; chip.dataset.topic = topic.id; chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', () => { if (!picked.delete(topic.id)) picked.add(topic.id); render(); }); $('cg-topics').append(chip);
+    const card = make('li'); const link = make('a', '', topic.link); link.href = new URL(topic.path, site).href; card.append(make('strong', '', topic.name), make('p', '', topic.say), link); cards.set(topic.id, card);
+  }
+  render = () => {
+    const shared = commonGround([...picked]); const n = shared.length;
+    for (const chip of $('cg-topics').children) chip.setAttribute('aria-pressed', String(picked.has(chip.dataset.topic)));
+    $('cg-overlap').style.setProperty('--near', Math.min(1, n / 5)); text('cg-count', n ? String(n) : '');
+    text('cg-big', n ? `${WORDS[n]} in common` : 'Pick something you like'); text('cg-line', INTRO);
+    // Newest pick first. Cards already on screen stay put, so only the new one animates.
+    const order = [...picked].reverse().map((id) => cards.get(id)); for (const card of cards.values()) if (!order.includes(card)) card.remove();
+    order.forEach((card, i) => { if ($('cg-shared').children[i] !== card) $('cg-shared').insertBefore(card, $('cg-shared').children[i] || null); });
+    $('cg-hello').hidden = !n; $('cg-clear').hidden = !n; text('cg-status', '');
+    const box = $('cg-message'); if (box.value === drafted) box.value = hello(shared); drafted = hello(shared); // Never overwrite the visitor's own words.
+  };
+  $('cg-clear').addEventListener('click', () => { picked.clear(); render(); $('cg-topics').firstChild.focus(); });
+  $('cg-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('cg-message').value); text('cg-status', 'Copied. Paste it into a message to me.'); }
+    catch (_) { $('cg-message').focus(); $('cg-message').select(); text('cg-status', 'Couldn’t copy. The text is selected, so you can copy it yourself.'); }
+  });
 };
 tools[root.dataset.tool]();
 render();
