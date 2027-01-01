@@ -1,0 +1,32 @@
+---
+layout: default
+title: Six degrees of separation
+permalink: /tools/six-degrees/
+excerpt: "A thousand people who only know their neighbours. Add a few random friendships and watch the world shrink."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="six-degrees">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Six degrees of separation</h1><p class="lede">A thousand people who only know their neighbours, and a few unlikely friendships.</p></header>
+  <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">1,000 people stand in a circle, and each knows only the ten nearest. On average, they’re 50 steps apart. Add 20 random friendships. How much closer do they get?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1"></h2><p class="lesson__say" id="sd-say" aria-live="polite"></p>
+      <svg class="fall" viewBox="0 0 300 94" role="img" aria-label="Average steps fall quickly at first, then level off"><path d="M0 90H300" class="fall__base"/><polyline id="sd-line" points=""/><path id="sd-dot" d=""/></svg>
+      <p class="axis"><span>None</span><span id="sd-most"></span></p>
+      <p class="lesson__say lesson__gap">The real world is small too. In 2016, Facebook worked out that any two of its 1.59 billion users were linked, on average, through about three and a half people.</p>
+      <p><a class="text-link" href="https://www.nature.com/articles/30918" target="_blank" rel="noopener noreferrer">Source: Nature, 1998</a></p><p><a class="text-link" href="https://research.facebook.com/blog/2016/2/three-and-a-half-degrees-of-separation/" target="_blank" rel="noopener noreferrer">Source: Facebook, 2016</a></p>
+      </div>
+    </section>
+    <section class="stage stage--blue" id="gs-stage" aria-label="Simulation" hidden>
+      <h2 class="stage__big" id="sd-big"></h2>
+      <p class="tool__buttons"><button type="button" class="button" id="sd-one">Add a friendship</button><button type="button" class="button" id="sd-ten">Add ten</button><button type="button" class="text-link" id="sd-restart">Start again</button></p>
+      <canvas class="web" id="sd-ring" role="img" aria-label="A circle of 1,000 people, with the shortest chain from you to one other person"></canvas>
+      <p id="sd-chain" class="web__chain" role="status"></p><p>You’re in coral. Tap the circle to pick someone, or <button type="button" class="text-link" id="sd-who">pick at random</button></p>
+      <dl class="figures"><div><dt>Random friendships</dt><dd id="sd-count"></dd></div></dl>
+    </section>
+  </div>
+  <p class="tool__note">A simple model. Real friendships aren’t spread evenly or made at random. And a short chain existing doesn’t mean anyone could find it.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/six-degrees.mjs' | relative_url }}"></script>

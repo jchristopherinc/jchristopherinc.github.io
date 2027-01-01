@@ -1,0 +1,32 @@
+---
+layout: default
+title: How neighbourhoods divide
+permalink: /tools/neighbourhoods/
+excerpt: "Everyone is happy in a mixed area, and the town still splits. A small simulation of how neighbourhoods divide."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="neighbourhoods">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>How neighbourhoods divide</h1><p class="lede">Everyone is happy to live in a mixed area. Watch what they do.</p></header>
+  <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">Circles and squares share a town. Each is happy as long as 30% of their neighbours are like them. If not, they move. What happens to the town?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1"></h2><p class="lesson__say" id="nb-say" aria-live="polite"></p>
+      <div class="field lesson__gap"><label for="nb-want">How many alike they want <span>at least</span> <b id="nb-want-now"></b></label><input type="range" id="nb-want" min="10" max="70" step="5" value="30"></div>
+      <label class="switch lesson__switch"><input type="checkbox" id="nb-variety" role="switch"> They like some variety too</label>
+      <p class="lesson__say">Thomas Schelling described this in 1971. It shows that a divided town doesn’t prove its people wanted one. It doesn’t show that real places divided this way.</p><a class="text-link" href="https://doi.org/10.1080/0022250X.1971.9989794" target="_blank" rel="noopener noreferrer">Source: Journal of Mathematical Sociology, 1971</a>
+      </div>
+    </section>
+    <section class="stage stage--butter" id="gs-stage" aria-label="Simulation" hidden>
+      <h2 class="stage__big" id="nb-big"></h2>
+      <p class="tool__buttons"><button type="button" class="button" id="nb-play">Let them move</button><button type="button" class="text-link" id="nb-mix">Mix them up again</button></p>
+      <canvas class="homes" id="nb-town" role="img" aria-label="A town of circles and squares"></canvas>
+      <p id="nb-who" aria-live="polite"></p>
+      <dl class="figures"><div><dt>Want to move</dt><dd id="nb-unhappy"></dd></div><div><dt>See only their own kind</dt><dd id="nb-only"></dd></div><div><dt>Moves so far</dt><dd id="nb-moves"></dd></div></dl>
+      <p id="nb-done" role="status"></p>
+    </section>
+  </div>
+  <p class="tool__note">A toy town with two groups and one rule. Real places were also divided by laws, prices, lending and plain discrimination, and none of that is in here.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/neighbourhoods.mjs' | relative_url }}"></script>

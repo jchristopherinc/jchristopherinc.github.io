@@ -193,6 +193,26 @@ export const tools = [
       let money = town(); for (let i = 0; i < rounds; i++) money = bet(money, { share: betPercent / 100, tax: taxPercent / 100 });
       const r = summary(money); return { topTenHoldPercent: round(r.topTen * 100, 1), bottomHalfHoldPercent: round(r.bottomHalf * 100, 1), richest: round(r.richest), peopleUnder10Rupees: r.nearlyBroke, lesson: new URL('tools/coin-flips/', site).href };
     }
+  },
+  {
+    name: 'simulate_small_world', title: 'Simulate six degrees of separation',
+    description: 'Put 1,000 people in a circle, each knowing their ten nearest neighbours, then add random friendships. Returns the average steps between people before and after. A random teaching model.',
+    inputSchema: object({ friendships: int('Random friendships to add.', 0, 1000) }, ['friendships']),
+    execute: async ({ friendships }) => {
+      if (!Number.isInteger(friendships) || friendships < 0 || friendships > 1000) throw new RangeError('friendships must be a whole number from 0 to 1000.');
+      const { ring, befriend, apart } = await import('../tools/small-world.mjs'); const friends = ring(); const before = apart(friends); for (let i = 0; i < friendships; i++) befriend(friends);
+      return { averageStepsBefore: round(before, 1), averageStepsAfter: round(apart(friends), 1), lesson: new URL('tools/six-degrees/', site).href };
+    }
+  },
+  {
+    name: 'simulate_neighbourhoods', title: 'Simulate how neighbourhoods divide',
+    description: 'Run Schelling’s model: two groups share a town and move if too few neighbours are like them. Returns how alike neighbours are before and after. A random toy model that leaves out laws, prices and discrimination.',
+    inputSchema: object({ wantAlikePercent: num('Smallest share of similar neighbours each person is happy with.', 0, 70), likeVariety: { type: 'boolean', description: 'True makes people also unhappy if more than 90% of neighbours are like them.' } }),
+    execute: async ({ wantAlikePercent = 30, likeVariety = false } = {}) => {
+      if (!(wantAlikePercent >= 0 && wantAlikePercent <= 70)) throw new RangeError('wantAlikePercent must be from 0 to 70.');
+      const { settle, run, summary } = await import('../tools/neighbours.mjs'); const rule = { want: wantAlikePercent / 100, limit: likeVariety === true ? .9 : 1 }; const start = settle(); const end = run(start, rule); const s = summary(end.town, rule);
+      return { alikePercentBefore: round(summary(start, rule).alike * 100), alikePercentAfter: round(s.alike * 100), stillWantToMove: s.unhappy, moves: end.moves, lesson: new URL('tools/neighbourhoods/', site).href };
+    }
   }
 ];
 
