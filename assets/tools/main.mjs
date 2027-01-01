@@ -1,4 +1,6 @@
-import { workHours, costOfWaiting, futureValue, loanPlan, extraToFinish, booksLeft, yearsAgoToSecond, secondToYearsAgo, clockText, meetingRate, DAY } from './calc.mjs';
+import { workHours, costOfWaiting, futureValue, loanPlan, extraToFinish, booksLeft, yearsAgoToSecond, secondToYearsAgo, clockText, meetingRate, subscriptionCost, familyLine, ancestorAt, relation, DAY } from './calc.mjs';
+import { moments } from './moments.mjs';
+import { questions, decide } from './decide.mjs';
 import { topics, commonGround, hello, INTRO } from './me.mjs';
 
 const root = document.querySelector('[data-tool]');
@@ -6,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const count = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const plain = (n) => Number(n) < 10000 ? String(n) : count.format(n); // Years should not get commas.
 const money = (n) => rupees.format(Math.round(n));
 const plural = (n, word) => `${count.format(n)} ${word}${n === 1 ? '' : 's'}`;
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
@@ -24,7 +27,7 @@ function read() {
     const n = input.value.trim() === '' ? NaN : Number(input.value);
     const good = Number.isFinite(n) && n >= Number(input.min) && n <= Number(input.max);
     const error = $(`${input.id}-error`);
-    error.hidden = good; if (!good) { error.textContent = `Enter a number from ${count.format(input.min)} to ${count.format(input.max)}.`; ok = false; }
+    error.hidden = good; if (!good) { error.textContent = `Enter a number from ${plain(input.min)} to ${plain(input.max)}.`; ok = false; }
     input.setAttribute('aria-invalid', String(!good)); values[input.id.split('-')[1]] = n;
   }
   return ok ? values : null;
@@ -36,6 +39,16 @@ for (const input of fields) {
   range.addEventListener('input', () => { input.value = range.value; paint(range); render(); });
   input.addEventListener('input', () => { if (input.value !== '') { range.value = input.value; paint(range); } render(); });
 }
+
+function copyBox(prefix, done) {
+  $(`${prefix}-copy`).addEventListener('click', async () => {
+    const box = $(`${prefix}-message`);
+    try { await navigator.clipboard.writeText(box.value); text(`${prefix}-status`, done); }
+    catch (_) { box.focus(); box.select(); text(`${prefix}-status`, 'Couldn’t copy. The text is selected, so you can copy it yourself.'); }
+  });
+}
+const NS = 'http://www.w3.org/2000/svg';
+const draw = (tag, attrs, ...children) => { const node = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v); node.append(...children); return node; };
 
 const tools = {
   'work-hours'() {
@@ -145,17 +158,7 @@ const tools = {
 
   history() {
     const year = new Date().getFullYear();
-    const events = [
-      { name: 'Our species', ago: 300000, when: 'about 300,000 years ago', say: 'The oldest fossils widely identified as Homo sapiens come from Jebel Irhoud in Morocco. Some researchers question the label.', source: 'Max Planck Society', url: 'https://www.mpg.de/11322481/oldest-homo-sapiens-fossils-at-jebel-irhoud-morocco' },
-      { name: 'A painted story', ago: 51200, when: 'at least 51,200 years ago', say: 'On a cave wall in Sulawesi, Indonesia, someone painted human-like figures with a pig.', source: 'Nature, 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/38961284/' },
-      { name: 'Farming', ago: year + 9000, when: 'around 9000 BCE', say: 'People in the Levant were domesticating wheat and goats. Farming also began independently elsewhere.', source: 'World History Encyclopedia', url: 'https://www.worldhistory.org/article/9/the-neolithic-revolution/' },
-      { name: 'Writing', ago: year + 3200, when: 'around 3200 BCE', say: 'Accounts were being pressed into clay at Uruk, in today’s Iraq. Bookkeeping came before stories.', source: 'The Met', url: 'https://www.metmuseum.org/essays/the-origins-of-writing' },
-      { name: 'Mohenjo-daro', ago: year + 2500, when: 'around 2500 BCE', say: 'One of the great planned cities of the Indus Valley was thriving.', source: 'UNESCO', url: 'https://whc.unesco.org/en/list/138' },
-      { name: 'Keeladi', ago: year + 580, when: 'around 580 BCE', say: 'The date Tamil Nadu’s archaeology department reports for a settlement near Madurai. Some scholars dispute it.', source: 'Tamil Nadu Archaeology', url: 'https://tnarch.gov.in/keeladi' },
-      { name: 'Gutenberg’s Bible', ago: year - 1455, when: 'around 1455', say: 'Movable metal type reached Europe. Korea had it nearly a century earlier.', source: 'Library of Congress', url: 'https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html' },
-      { name: 'Moon landing', ago: year - 1969, when: 'in 1969', say: 'Two people walked on the Moon, and a third waited in orbit.', source: 'NASA', url: 'https://www.nasa.gov/history/apollo-11/' },
-      { name: 'The web goes public', ago: year - 1991, when: 'in 1991', say: 'Tim Berners-Lee told a newsgroup about his project, and anyone could try it.', source: 'CERN', url: 'https://home.cern/science/computing/the-birth-of-the-web/short-history-web/' }
-    ];
+    const events = moments(year);
     const ZOOMS = [[0, DAY], [DAY - 3600, DAY], [DAY - 60, DAY]];
     const NS = 'http://www.w3.org/2000/svg'; const svg = (tag, attrs) => { const node = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v); return node; };
     let zoom = 0; let second = 0; let playing = 0; let shown = null;
@@ -270,10 +273,109 @@ tools['common-ground'] = () => {
     const box = $('cg-message'); if (box.value === drafted) box.value = hello(shared); drafted = hello(shared); // Never overwrite the visitor's own words.
   };
   $('cg-clear').addEventListener('click', () => { picked.clear(); render(); $('cg-topics').firstChild.focus(); });
-  $('cg-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('cg-message').value); text('cg-status', 'Copied. Paste it into a message to me.'); }
-    catch (_) { $('cg-message').focus(); $('cg-message').select(); text('cg-status', 'Couldn’t copy. The text is selected, so you can copy it yourself.'); }
-  });
+  copyBox('cg', 'Copied. Paste it into a message to me.');
+};
+tools.subscriptions = () => {
+  const KEY = 'christopher-subscriptions'; const MOST = 12;
+  const EXAMPLES = [['Video streaming', 500, 'month'], ['Music', 120, 'month'], ['Gym', 1500, 'month'], ['Cloud storage', 130, 'month'], ['Shopping membership', 1500, 'year'], ['News', 2000, 'year'], ['AI assistant', 2000, 'month'], ['Games', 500, 'month']];
+  const fresh = ([name, price, per]) => ({ name, price, per, plugged: false });
+  const valid = (x) => x && typeof x.name === 'string' && Number.isFinite(x.price) && x.price >= 0 && x.price <= 1e7 && ['month', 'year'].includes(x.per);
+  let items; try { const saved = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(saved)) items = saved.filter(valid).slice(0, MOST); } catch (_) { /* Start with the examples. */ }
+  items ||= EXAMPLES.slice(0, 3).map(fresh);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (_) { /* Works until the page closes. */ } };
+  function rows() {
+    $('sb-list').replaceChildren(...items.map((item, i) => {
+      const row = make('li'); const name = make('strong', '', item.name);
+      const price = make('input'); Object.assign(price, { type: 'number', inputMode: 'decimal', min: '0', max: '10000000', step: 'any', value: item.price }); price.setAttribute('aria-label', `${item.name}: price in rupees`);
+      price.addEventListener('input', () => { const n = Number(price.value); const good = price.value !== '' && n >= 0 && n <= 1e7; price.setAttribute('aria-invalid', String(!good)); if (good) { item.price = n; save(); show(); } });
+      const per = make('select'); per.setAttribute('aria-label', `${item.name}: how often`); for (const word of ['month', 'year']) { const option = make('option', '', `a ${word}`); option.value = word; per.append(option); } per.value = item.per;
+      per.addEventListener('change', () => { item.per = per.value; save(); show(); });
+      const plug = make('button', 'button', item.plugged ? 'Unplug' : 'Plug it'); plug.type = 'button'; plug.setAttribute('aria-label', `${item.plugged ? 'Unplug' : 'Plug'} ${item.name}`); plug.addEventListener('click', () => toggle(i));
+      const gone = make('button', 'text-link', 'Remove'); gone.type = 'button'; gone.setAttribute('aria-label', `Remove ${item.name}`); gone.addEventListener('click', () => { items.splice(i, 1); change(); });
+      row.classList.toggle('is-plugged', item.plugged); row.append(name, price, per, plug, gone); return row;
+    }));
+    $('sb-examples').replaceChildren(...EXAMPLES.filter(([name]) => !items.some((item) => item.name === name)).map((example) => { const chip = make('button', '', `+ ${example[0]}`); chip.type = 'button'; chip.addEventListener('click', () => add(fresh(example))); return chip; }));
+  }
+  function show() {
+    const r = subscriptionCost(items); const all = r.yearly + r.savedYearly; const most = Math.max(1, ...items.map((item) => item.per === 'month' ? item.price * 12 : item.price));
+    text('sb-big', r.yearly ? `${money(r.yearly)} leaks out every year` : items.length ? 'No leaks left' : 'Nothing is leaking');
+    text('sb-line', r.yearly ? `That’s ${money(r.monthly)} a month, and ${money(r.tenYears)} over ten years at today’s prices.` : items.length ? 'Every hole is plugged.' : 'Add a subscription to see what it drains.');
+    text('sb-saved', r.savedYearly ? `Plugging holes keeps ${money(r.savedYearly)} a year in the bucket.` : 'Tap a hole to plug it.');
+    const level = all ? .2 + .7 * r.savedYearly / all : .9; $('sb-water').style.transform = `translateY(${(1 - level) * 190}px)`;
+    $('sb-holes').replaceChildren(...items.map((item, i) => {
+      const x = 200 + (i - (items.length - 1) / 2) * Math.min(64, 240 / Math.max(1, items.length)); const yearly = item.per === 'month' ? item.price * 12 : item.price;
+      const hole = draw('g', { class: item.plugged ? 'hole is-plugged' : 'hole' }, draw('title', {}, item.name), draw('path', { class: 'hole__jet', d: `M${x} 214V322`, 'stroke-width': yearly ? 4 + 14 * Math.sqrt(yearly / most) : 0 }), draw('circle', { class: 'hole__ring', cx: x, cy: 210, r: 9 }), draw('circle', { class: 'hole__hit', cx: x, cy: 222, r: 24 }));
+      hole.addEventListener('click', () => toggle(i)); return hole;
+    }));
+  }
+  function change() { save(); rows(); show(); }
+  function toggle(i) { items[i].plugged = !items[i].plugged; const inList = $('sb-list').contains(document.activeElement); change(); if (inList) $('sb-list').children[i].querySelector('.button').focus(); }
+  function add(item) { const full = items.length >= MOST; $('sb-error').hidden = !full; text('sb-error', `The bucket holds ${MOST}. Remove one first.`); if (!full) { items.push(item); change(); } return !full; }
+  $('sb-form').addEventListener('submit', (event) => { event.preventDefault(); const name = $('sb-name').value.trim(); if (!name) { $('sb-error').hidden = false; text('sb-error', 'Give it a name first.'); return; } if (add({ name, price: 0, per: 'month', plugged: false })) { $('sb-name').value = ''; const box = $('sb-list').lastChild.querySelector('input'); box.focus(); box.select(); } });
+  rows(); show();
+};
+
+tools['family-line'] = () => {
+  const COLOURS = ['#8fa6ff', '#ffe07a', '#7be0b6', '#ffb0d6', '#fff']; const year = new Date().getFullYear(); const past = moments(year);
+  let at = 0; let moving = 0; let line = null; let flags = new Map();
+  const near = (n, step) => Math.round(n / step) * step;
+  const born = (n) => { const ago = line.age + n * line.gap; const when = year - ago; if (ago >= 12000) return `about ${count.format(near(ago, 1000))} years ago`; if (n < 2) return n ? `around ${Math.round(when)}` : `in ${when}`; const step = ago > 2000 ? 100 : 10; return when > 0 ? `around ${near(when, step)}` : `around ${Math.max(step, near(1 - when, step))} BCE`; };
+  const length = (n) => n < 1000 ? plural(n, 'metre') : `${(n / 1000).toFixed(1)} km`;
+  function person(i, x) {
+    const you = i === 0; const tall = 150 + (i * i * 7 + i * 5) % 26; const top = 250 - tall; const on = i === Math.round(at);
+    const group = draw('g', { transform: `translate(${x} 0)`, class: on ? 'person is-on' : 'person' }, draw('path', { d: `M-27 250V${top + 78}a27 27 0 0 1 54 0V250z`, fill: you ? '#ff6b57' : COLOURS[i % 5] }), draw('circle', { cx: 0, cy: top + 24, r: 21, fill: you ? '#ff6b57' : COLOURS[i % 5] }));
+    if (flags.has(i)) group.append(draw('path', { d: `M0 ${top - 4}v-34h30l-8 10 8 10H0`, fill: '#ffe07a', stroke: '#ffe07a', 'stroke-width': 3 }));
+    return group;
+  }
+  function paintQueue() { const first = Math.max(0, Math.floor(at) - 4); $('fl-people').replaceChildren(...Array.from({ length: 10 }, (_, k) => first + k).filter((i) => i <= line.last).map((i) => person(i, 300 + (i - at) * 84))); }
+  function label() {
+    const n = Math.round(at); const range = $('fl-walk'); range.value = Math.log(n + 1) / Math.log(line.last + 1) * 1000; paint(range);
+    text('fl-big', relation(n)); range.setAttribute('aria-valuetext', `${relation(n)}, born ${born(n)}`);
+    text('fl-line', `Born ${born(n)}.${n ? ` ${plural(n, 'person')} back. Standing a metre apart, the queue is ${length(n)} long.`.replace('persons', 'people') : ' The front of the queue.'}`);
+    $('fl-back').disabled = n >= line.last; $('fl-forward').disabled = n <= 0;
+    const here = past.filter((e) => e.n === n && n); for (const e of past) e.button.toggleAttribute('data-on', here.includes(e));
+    $('fl-moment').hidden = !here.length;
+    if (here.length) { const e = here[0]; text('fl-title', here.map((x) => x.name).join(' and ')); text('fl-text', `${e.when[0].toUpperCase()}${e.when.slice(1)}. ${e.say}`); $('fl-source').href = e.url; text('fl-source', `Source: ${e.source}`); }
+  }
+  function halt() { cancelAnimationFrame(moving); moving = 0; }
+  function jump(n) { halt(); at = clamp(n, 0, line.last); paintQueue(); label(); }
+  function walk(n) {
+    if (calm) { jump(n); return; } halt(); const from = Math.log(at + 1); const to = Math.log(n + 1); const start = performance.now(); const time = clamp(500 + Math.abs(to - from) * 260, 500, 2200);
+    const step = (now) => { const t = Math.min(1, (now - start) / time); const ease = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; at = t === 1 ? n : Math.exp(from + (to - from) * ease) - 1; paintQueue(); label(); if (t < 1) moving = requestAnimationFrame(step); };
+    moving = requestAnimationFrame(step);
+  }
+  for (const e of past) { e.button = make('button'); e.button.type = 'button'; e.button.addEventListener('click', () => walk(e.n)); const item = make('li'); item.append(e.button); $('fl-moments').prepend(item); }
+  render = () => {
+    const v = read(); if (!v) return; v.birth = Math.round(v.birth); halt();
+    line = familyLine({ birth: v.birth, gap: v.gap, year }); flags = new Map();
+    for (const e of past) { e.n = ancestorAt(line, e.ago); e.button.replaceChildren(make('b', '', e.n ? count.format(e.n) : 'You'), make('span', '', e.name)); if (e.n) flags.set(e.n, e); }
+    jump(Math.min(Math.round(at), line.last));
+  };
+  $('fl-walk').addEventListener('input', (event) => jump(Math.round(Math.exp(event.target.value / 1000 * Math.log(line.last + 1)) - 1)));
+  $('fl-back').addEventListener('click', () => jump(Math.round(at) + 1)); $('fl-forward').addEventListener('click', () => jump(Math.round(at) - 1));
+  const queue = $('fl-queue'); let grip = null;
+  queue.addEventListener('pointerdown', (event) => { halt(); grip = { x: event.clientX, at }; queue.setPointerCapture(event.pointerId); });
+  queue.addEventListener('pointermove', (event) => { if (!grip || !queue.hasPointerCapture(event.pointerId)) return; at = clamp(grip.at - (event.clientX - grip.x) / queue.getBoundingClientRect().width * 600 / 84, 0, line.last); paintQueue(); label(); });
+  for (const name of ['pointerup', 'pointercancel']) queue.addEventListener(name, () => { if (grip) { grip = null; jump(Math.round(at)); } });
+};
+
+tools['need-a-meeting'] = () => {
+  let answers = {}; let drafted = '';
+  render = () => {
+    const { question, verdict, asked } = decide(answers); const at = asked.length;
+    $('nm-trail').replaceChildren(...asked.map((id) => { const item = make('li'); const button = make('button', '', questions[id].short); button.type = 'button'; button.append(make('b', '', answers[id] ? 'Yes' : 'No')); button.setAttribute('aria-label', `${questions[id].short}: ${answers[id] ? 'yes' : 'no'}. Change answer`); button.addEventListener('click', () => { for (const later of asked.slice(asked.indexOf(id))) delete answers[later]; render(); $('nm-yes').focus(); }); item.append(button); return item; }));
+    $('nm-ask').hidden = !question; $('nm-restart').hidden = !at; $('nm-result').hidden = !verdict;
+    if (question) { text('nm-question', questions[question].ask); text('nm-hint', questions[question].hint); text('nm-big', at ? 'Still deciding' : 'An hour, for now'); text('nm-why', 'Answer honestly. The block on the calendar will react.'); }
+    const block = $('nm-block'); block.dataset.state = verdict ? verdict.id : 'open'; block.style.height = `${verdict ? verdict.size : 100 - at * 8}%`; text('nm-label', verdict ? verdict.label : 'Your meeting');
+    if (verdict) {
+      text('nm-big', verdict.title); text('nm-why', verdict.why); $('nm-cost').hidden = verdict.id !== 'meeting'; $('nm-draft').hidden = !verdict.draft; text('nm-status', '');
+      const box = $('nm-message'); if (box.value === drafted || !box.value) box.value = verdict.draft; drafted = verdict.draft;
+    }
+  };
+  const answer = (value) => { const { question } = decide(answers); if (!question) return; answers[question] = value; render(); if (decide(answers).verdict) $('nm-big').focus(); };
+  $('nm-yes').addEventListener('click', () => answer(true)); $('nm-no').addEventListener('click', () => answer(false));
+  $('nm-restart').addEventListener('click', () => { answers = {}; render(); $('nm-yes').focus(); });
+  copyBox('nm', 'Copied.');
 };
 tools[root.dataset.tool]();
 render();

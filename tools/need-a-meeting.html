@@ -1,0 +1,25 @@
+---
+layout: default
+title: Does this need a meeting?
+permalink: /tools/need-a-meeting/
+excerpt: "Answer up to five questions and find out whether it needs a meeting, a message or nothing."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="need-a-meeting">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Does this need a meeting?</h1><p class="lede">A few honest questions before you take everyone’s hour.</p></header>
+  <noscript><p>This tool needs JavaScript. Nothing you enter is sent anywhere.</p></noscript>
+  <div class="tool__grid">
+    <div class="tool__controls">
+      <div id="nm-ask"><h2 class="ask" id="nm-question" aria-live="polite"></h2><p class="lede ask__hint" id="nm-hint"></p><p class="tool__buttons"><button type="button" class="button" id="nm-yes">Yes</button><button type="button" class="button" id="nm-no">No</button></p></div>
+      <ol class="trail" id="nm-trail" aria-label="Your answers"></ol>
+      <p class="tool__buttons"><button type="button" class="text-link" id="nm-restart" hidden>Start over</button></p>
+    </div>
+    <section class="stage stage--pink" aria-label="Result">
+      <h2 class="stage__big" id="nm-big" tabindex="-1"></h2><p id="nm-why"></p>
+      <div class="diary" aria-hidden="true"><span>10:00</span><span>10:30</span><span>11:00</span><div><b id="nm-block"><i id="nm-label"></i></b></div></div>
+      <div id="nm-result" hidden><p id="nm-cost" hidden><a class="text-link" href="{{ '/tools/meeting/' | relative_url }}">See what it will cost</a></p><div class="later" id="nm-draft"><label for="nm-message">Start with this. Fill in the brackets.</label><textarea id="nm-message" rows="4"></textarea><p class="tool__buttons"><button type="button" class="button" id="nm-copy">Copy it</button></p><p id="nm-status" role="status"></p></div></div>
+    </section>
+  </div>
+  <p class="tool__note">These are my opinions, not research. Your answers stay in this browser.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>

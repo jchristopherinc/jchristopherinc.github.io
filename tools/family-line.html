@@ -1,0 +1,27 @@
+---
+layout: default
+title: Your family line
+permalink: /tools/family-line/
+excerpt: "Walk back through your mothers and see who was alive when history happened."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="family-line">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Your family line</h1><p class="lede">Your mother, her mother, her mother. How far back does the queue go?</p></header>
+  <noscript><p>This tool needs JavaScript. Nothing you enter is sent anywhere.</p></noscript>
+  <div class="tool__grid">
+    <div class="tool__controls">
+      {% include tool-field.html id="fl-birth" label="Year you were born" min="1930" max="2026" step="1" value="1995" %}
+      {% include tool-field.html id="fl-gap" label="Years between generations" min="15" max="45" step="1" value="23" %}
+      <div><p class="moments__lead">Walk to someone who was alive for…</p><p class="moments__key">The number is how many people back.</p><ol class="moments" id="fl-moments"></ol></div>
+    </div>
+    <section class="stage stage--night" aria-label="Result">
+      <h2 class="stage__big" id="fl-big" aria-live="polite"></h2><p id="fl-line"></p>
+      <svg class="queue" id="fl-queue" viewBox="0 0 600 270" aria-hidden="true" focusable="false"><g id="fl-people"></g><path d="M0 252h600" stroke="#8fa6ff" stroke-width="5"/></svg>
+      <div class="field"><label for="fl-walk">Walk back in time</label><input type="range" id="fl-walk" min="0" max="1000" step="any" value="0"></div>
+      <p class="tool__buttons"><button type="button" class="button" id="fl-back">One back</button><button type="button" class="text-link" id="fl-forward">One forward</button></p>
+      <div class="moment moment--line" aria-live="polite"><div id="fl-moment" hidden><h2 id="fl-title"></h2><p id="fl-text"></p><a class="text-link" id="fl-source" target="_blank" rel="noopener noreferrer"></a></div></div>
+    </section>
+  </div>
+  <p class="tool__note">Each person is the mother of the one before. A <a href="https://pubmed.ncbi.nlm.nih.gov/36608127/" target="_blank" rel="noopener noreferrer">2023 study</a> put the average age of mothers at 23.2 years over the past 250,000 years. Real gaps vary, so the further back you go, the rougher the count. Nothing you enter is sent anywhere.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>

@@ -71,3 +71,24 @@ export function meetingRate({ people, salary, yearHours = 2080 }) {
   check(people, 1, 500, 'People'); check(salary, 0, 1e10, 'Salary'); check(yearHours, 1, 8760, 'Hours');
   return people * salary / yearHours / 3600;
 }
+
+// Plugged items are the ones you would cancel. Ten years assumes prices never change.
+export function subscriptionCost(items) {
+  let yearly = 0; let savedYearly = 0;
+  for (const { price, per, plugged } of items) {
+    check(price, 0, 1e7, 'Price'); if (per !== 'month' && per !== 'year') throw new RangeError('per must be month or year.');
+    const cost = per === 'month' ? price * 12 : price; if (plugged) savedYearly += cost; else yearly += cost;
+  }
+  return { monthly: yearly / 12, yearly, tenYears: yearly * 10, savedYearly };
+}
+
+// A queue where each person is the mother of the one before. Person 0 is you.
+export function familyLine({ birth, gap, year, span = SPAN }) {
+  check(year, 1900, 3000, 'Year'); check(birth, 1900, year, 'Birth year'); check(gap, 12, 60, 'Years between generations');
+  const age = year - birth; return { age, gap, last: Math.ceil((span - age) / gap) };
+}
+// The first person in the queue who had been born when something happened.
+export const ancestorAt = ({ age, gap }, yearsAgo) => Math.max(0, Math.ceil((yearsAgo - age) / gap));
+export function relation(n) {
+  return ['You', 'Your mother', 'Your grandmother', 'Your great-grandmother'][n] || `Your great ×${new Intl.NumberFormat('en-IN').format(n - 2)} grandmother`;
+}

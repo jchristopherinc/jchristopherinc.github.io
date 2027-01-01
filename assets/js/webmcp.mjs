@@ -3,6 +3,7 @@
 const site = new URL('../../', import.meta.url);
 const calc = () => import('../tools/calc.mjs');
 const me = () => import('../tools/me.mjs');
+const decisions = () => import('../tools/decide.mjs');
 const planner = () => import('../finance/planner.mjs');
 const get = async (path, type) => {
   const response = await fetch(new URL(path, site));
@@ -131,6 +132,36 @@ export const tools = [
       if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440) throw new RangeError('minutes must be between 0 and 1440.');
       const perSecond = (await calc()).meetingRate({ people, salary: averageSalary });
       return { cost: round(perSecond * minutes * 60), perMinute: round(perSecond * 60) };
+    }
+  },
+  {
+    name: 'subscription_cost', title: 'Subscription cost',
+    description: 'Add up subscriptions: the monthly, yearly and ten-year cost at today’s prices, and what cancelling some of them would save.',
+    inputSchema: object({ subscriptions: { type: 'array', minItems: 1, maxItems: 100, description: 'The subscriptions.', items: object({ name: { type: 'string', description: 'What it is.' }, price: num(`Price each time it is paid, ${rupees}.`, 0, 1e7), per: { type: 'string', enum: ['month', 'year'], description: 'How often it is paid.' }, cancel: { type: 'boolean', description: 'True if the user would cancel it.' } }, ['price', 'per']) } }, ['subscriptions']),
+    execute: async ({ subscriptions }) => {
+      if (!Array.isArray(subscriptions) || !subscriptions.length || subscriptions.length > 100) throw new RangeError('Give between 1 and 100 subscriptions.');
+      const r = (await calc()).subscriptionCost(subscriptions.map(({ price, per, cancel }) => ({ price, per, plugged: cancel === true })));
+      return { monthly: round(r.monthly), yearly: round(r.yearly), tenYears: round(r.tenYears), savedYearlyByCancelling: round(r.savedYearly) };
+    }
+  },
+  {
+    name: 'family_line', title: 'Your family line',
+    description: 'Estimate which of the user’s ancestors, going from mother to mother, was alive at a moment in the past. A rough average, not genealogy.',
+    inputSchema: object({ birthYear: int('Year the user was born.', 1900, 3000), yearsAgo: num('How many years ago the moment was.', 0, 300000), generationYears: num('Years between generations. Defaults to 23, near the long-run average for mothers in a 2023 study.', 12, 60) }, ['birthYear', 'yearsAgo']),
+    execute: async ({ birthYear, yearsAgo, generationYears = 23 }) => {
+      const { familyLine, ancestorAt, relation, SPAN } = await calc();
+      if (!Number.isFinite(yearsAgo) || yearsAgo < 0 || yearsAgo > SPAN) throw new RangeError(`yearsAgo must be between 0 and ${SPAN}.`);
+      const back = ancestorAt(familyLine({ birth: birthYear, gap: generationYears, year: new Date().getFullYear() }), yearsAgo);
+      return { generationsBack: back, ancestor: relation(back) };
+    }
+  },
+  {
+    name: 'need_a_meeting', title: 'Does this need a meeting?',
+    description: 'Decide whether something needs a meeting. Returns the next question to ask the user, or a verdict with a draft message. Call it again with every answer so far. Do not guess answers.',
+    inputSchema: object(Object.fromEntries(Object.entries({ personal: 'Is it personal?', together: 'Do people need to work something out together?', know: 'Does anyone need to know about it?', writing: 'Could comments on a document settle it?', deciders: 'Can the people who decide be there?', outcome: 'Can the user say in one sentence what will have been decided by the end?' }).map(([id, description]) => [id, { type: 'boolean', description }]))),
+    execute: async (answers = {}) => {
+      const { decide, questions } = await decisions(); const { question, verdict } = decide(answers);
+      return question ? { nextQuestion: question, ask: questions[question].ask, hint: questions[question].hint } : { verdict: verdict.title, why: verdict.why, draft: verdict.draft || null };
     }
   }
 ];

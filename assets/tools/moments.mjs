@@ -1,0 +1,12 @@
+// Dated moments shared by the history clock and the family line. Older dates are approximate.
+export const moments = (year = new Date().getFullYear()) => [
+  { name: 'Our species', ago: 300000, when: 'about 300,000 years ago', say: 'The oldest fossils widely identified as Homo sapiens come from Jebel Irhoud in Morocco. Some researchers question the label.', source: 'Max Planck Society', url: 'https://www.mpg.de/11322481/oldest-homo-sapiens-fossils-at-jebel-irhoud-morocco' },
+  { name: 'A painted story', ago: 51200, when: 'at least 51,200 years ago', say: 'On a cave wall in Sulawesi, Indonesia, someone painted human-like figures with a pig.', source: 'Nature, 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/38961284/' },
+  { name: 'Farming', ago: year + 9000, when: 'around 9000 BCE', say: 'People in the Levant were domesticating wheat and goats. Farming also began independently elsewhere.', source: 'World History Encyclopedia', url: 'https://www.worldhistory.org/article/9/the-neolithic-revolution/' },
+  { name: 'Writing', ago: year + 3200, when: 'around 3200 BCE', say: 'Accounts were being pressed into clay at Uruk, in today’s Iraq. Bookkeeping came before stories.', source: 'The Met', url: 'https://www.metmuseum.org/essays/the-origins-of-writing' },
+  { name: 'Mohenjo-daro', ago: year + 2500, when: 'around 2500 BCE', say: 'One of the great planned cities of the Indus Valley was thriving.', source: 'UNESCO', url: 'https://whc.unesco.org/en/list/138' },
+  { name: 'Keeladi', ago: year + 580, when: 'around 580 BCE', say: 'The date Tamil Nadu’s archaeology department reports for a settlement near Madurai. Some scholars dispute it.', source: 'Tamil Nadu Archaeology', url: 'https://tnarch.gov.in/keeladi' },
+  { name: 'Gutenberg’s Bible', ago: year - 1455, when: 'around 1455', say: 'Movable metal type reached Europe. Korea had it nearly a century earlier.', source: 'Library of Congress', url: 'https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html' },
+  { name: 'Moon landing', ago: year - 1969, when: 'in 1969', say: 'Two people walked on the Moon, and a third waited in orbit.', source: 'NASA', url: 'https://www.nasa.gov/history/apollo-11/' },
+  { name: 'The web goes public', ago: year - 1991, when: 'in 1991', say: 'Tim Berners-Lee told a newsgroup about his project, and anyone could try it.', source: 'CERN', url: 'https://home.cern/science/computing/the-birth-of-the-web/short-history-web/' }
+];
