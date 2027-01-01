@@ -1,0 +1,20 @@
+---
+layout: default
+title: Human history in one day
+permalink: /tools/history/
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="history">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Human history in one day</h1><p class="lede">If our species appeared at midnight, when did everything else happen?</p></header>
+  <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
+  <div class="tool__grid">
+    <div class="tool__controls">
+      <div class="chips" role="group" aria-label="Zoom" id="hd-zoom"><button type="button" data-zoom="0" aria-pressed="true">Whole day</button><button type="button" data-zoom="1" aria-pressed="false">Last hour</button><button type="button" data-zoom="2" aria-pressed="false">Last minute</button></div><div class="field"><label for="hd-time">Move through time</label><input type="range" id="hd-time" min="0" max="1000" step="1" value="0"></div><button type="button" class="button" id="hd-play">Play the day</button><ol class="moments" id="hd-events"></ol><div class="field"><label for="hd-birth">Add yourself <span>year you were born</span></label><input type="number" inputmode="numeric" id="hd-birth" autocomplete="off" placeholder="e.g. 1990" aria-describedby="hd-birth-error"><p class="field__error" id="hd-birth-error" role="alert" hidden></p></div>
+    </div>
+    <section class="stage stage--night" aria-label="Result">
+      <svg class="dial" id="hd-dial" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle cx="200" cy="200" r="168" class="dial__face"/><path id="hd-arc" class="dial__arc"/><g id="hd-ticks"></g><g id="hd-dots"></g><g id="hd-hand"><path d="M200 120V32" class="dial__hand"/><circle cx="200" cy="32" r="15" class="dial__grip"/></g><text x="200" y="196" text-anchor="middle" class="dial__clock" id="hd-clock"></text><text x="200" y="226" text-anchor="middle" class="dial__ago" id="hd-ago"></text></svg><div class="moment" aria-live="polite"><h2 id="hd-title"></h2><p id="hd-text"></p><a class="text-link" id="hd-source" target="_blank" rel="noopener noreferrer"></a></div>
+    </section>
+  </div>
+  <p class="tool__note">The day spans 300,000 years, from the Jebel Irhoud fossils to now, so one second is about three and a half years. Older dates are approximate and some are debated; each moment links to its source.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>

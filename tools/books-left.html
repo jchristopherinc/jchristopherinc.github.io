@@ -1,0 +1,23 @@
+---
+layout: default
+title: Books left to read
+permalink: /tools/books-left/
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="books-left">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Books left to read</h1><p class="lede">However many it is, it’s a number. Choose well.</p></header>
+  <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
+  <div class="tool__grid">
+    <div class="tool__controls">
+      {% include tool-field.html id="bl-age" label="Your age" min="5" max="100" step="1" value="30" hard="120" %}
+      {% include tool-field.html id="bl-rate" label="Books you read a year" min="0" max="60" step="1" value="6" hard="365" %}
+      {% include tool-field.html id="bl-until" label="Keep reading until age" min="20" max="110" step="1" value="80" hard="120" %}
+      <label class="switch"><input type="checkbox" id="bl-more"> <span>And one more book every month</span></label>
+    </div>
+    <section class="stage stage--pink" aria-label="Result">
+      <h2 class="stage__big" id="bl-big" aria-live="polite"></h2><p id="bl-line"></p><div class="minishelf" id="bl-shelf" aria-hidden="true"></div><p id="bl-key"></p>
+    </section>
+  </div>
+  <p class="tool__note">The age you stop is your choice, not a prediction. Calculated in this browser. Nothing you enter is sent anywhere.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>

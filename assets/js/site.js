@@ -151,6 +151,14 @@
     addEventListener('scroll', fill, { passive: true }); addEventListener('resize', fill); fill();
   }
 
+  /* Tools: show one category at a time. */
+  const filter = $('tools-filter');
+  if (filter) filter.addEventListener('click', (event) => {
+    const button = event.target.closest('button'); if (!button) return;
+    for (const other of filter.children) other.setAttribute('aria-pressed', String(other === button));
+    for (const group of document.querySelectorAll('.tools-group')) group.hidden = button.dataset.show !== 'all' && group.dataset.group !== button.dataset.show;
+  });
+
   /* The bookshelf. */
   const shelf = $('shelf');
   if (shelf) fetch(shelf.dataset.booksUrl).then((response) => { if (!response.ok) throw new Error('Unavailable'); return response.json(); }).then(({ books }) => {

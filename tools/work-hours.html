@@ -1,0 +1,23 @@
+---
+layout: default
+title: Cost in work hours
+permalink: /tools/work-hours/
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="work-hours">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Cost in work hours</h1><p class="lede">A price tag in the currency you actually pay with: your time.</p></header>
+  <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
+  <div class="tool__grid">
+    <div class="tool__controls">
+      {% include tool-field.html id="wh-price" label="Price" min="0" max="200000" step="100" value="8000" unit="₹" hard="100000000" %}
+      <div class="chips" role="group" aria-label="Example prices"><button type="button" data-price="300">Coffee and cake, ₹300</button><button type="button" data-price="8000">Headphones, ₹8,000</button><button type="button" data-price="70000">Phone, ₹70,000</button></div>
+      {% include tool-field.html id="wh-pay" label="Monthly take-home pay" min="5000" max="500000" step="1000" value="60000" unit="₹" hard="100000000" %}
+      {% include tool-field.html id="wh-week" label="Hours you work a week" min="5" max="80" step="1" value="45" hard="100" %}
+    </div>
+    <section class="stage stage--butter" aria-label="Result">
+      <h2 class="stage__big" id="wh-big" aria-live="polite"></h2><p id="wh-line"></p><div class="days" id="wh-days" aria-hidden="true"></div><p id="wh-more" hidden></p><form class="later" id="wh-form"><label for="wh-name">Tempted? Name it, and let it wait.</label><div><input id="wh-name" type="text" maxlength="60" autocomplete="off" placeholder="What is it?"><button class="button" type="submit">Ask me again in 48 hours</button></div></form><ul class="wishes" id="wh-list"></ul><p id="wh-kept" hidden></p>
+    </section>
+  </div>
+  <p class="tool__note">Each block is an eight-hour day. Hours use 52 working weeks a year. The example prices are made up. Calculated in this browser. Nothing you enter is sent anywhere. Only the waiting list is saved, in this browser, until you remove it. The question shows up when you next open this page.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>

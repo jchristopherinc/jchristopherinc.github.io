@@ -6,8 +6,8 @@ const figures = document.getElementById('fund-figures');
 const empty = document.getElementById('fund-empty');
 const output = (id, value) => { document.getElementById(id).textContent = value; };
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
+// Typing updates the plan quietly; only the button reports what is missing.
+function calculate(quiet) {
   error.hidden = true;
   const expenses = form.elements.expenses.value.trim();
   const savings = form.elements.savings.value.trim();
@@ -36,8 +36,11 @@ form.addEventListener('submit', (event) => {
     }));
     empty.hidden = true; figures.hidden = false;
   } catch (cause) {
+    if (quiet) return;
     figures.hidden = true; empty.hidden = false;
     error.textContent = cause.message;
     error.hidden = false;
   }
-});
+}
+form.addEventListener('submit', (event) => { event.preventDefault(); calculate(false); });
+form.addEventListener('input', () => calculate(true));

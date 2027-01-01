@@ -30,6 +30,11 @@ comments:                    # embed disqus or isso comments
 #  disqus: "christopher-in"
 #  isso: ""
 
+# WebMCP lets AI agents in the browser use this site's tools (assets/js/webmcp.mjs).
+# Chrome needs an origin trial token for christopher.in, from
+# https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241
+#webmcp_origin_trial: ""
+
 plugins: 
  - jekyll-feed
  - jekyll-paginate

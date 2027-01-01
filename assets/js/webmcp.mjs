@@ -1,0 +1,143 @@
+// WebMCP: lets an AI agent in the browser use this site directly.
+// Everything here only reads public pages or calculates locally. Nothing is stored or sent elsewhere.
+const site = new URL('../../', import.meta.url);
+const calc = () => import('../tools/calc.mjs');
+const planner = () => import('../finance/planner.mjs');
+const get = async (path, type) => {
+  const response = await fetch(new URL(path, site));
+  if (!response.ok) throw new Error(`Could not load ${path}.`);
+  return response[type]();
+};
+const posts = async () => (await get('assets/data/site.json', 'json')).posts;
+const prose = async (path) => {
+  const page = new DOMParser().parseFromString(await get(path, 'text'), 'text/html');
+  const body = page.querySelector('.prose');
+  if (!body) throw new Error('That page has no readable text.');
+  return body.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
+};
+const round = (n, places = 2) => Number(n.toFixed(places));
+const num = (description, minimum, maximum) => ({ type: 'number', description, minimum, maximum });
+const int = (description, minimum, maximum) => ({ type: 'integer', description, minimum, maximum });
+const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const rupees = 'in Indian rupees';
+const ILLUSTRATION = 'An illustration, not financial advice.';
+
+export const tools = [
+  {
+    name: 'about_christopher', title: 'About Christopher',
+    description: 'Get Christopher’s own introduction: his work, background and interests.',
+    inputSchema: object(),
+    execute: async () => ({ url: new URL('about/', site).href, text: await prose('about/') })
+  },
+  {
+    name: 'list_posts', title: 'List blog posts',
+    description: 'List every post on Christopher’s blog with its title, slug, date, link and a short summary.',
+    inputSchema: object(),
+    execute: async () => ({ posts: (await posts()).map(({ path, ...post }) => post) })
+  },
+  {
+    name: 'read_post', title: 'Read a blog post',
+    description: 'Get the full text of one blog post. Use list_posts first to find its slug.',
+    inputSchema: object({ slug: { type: 'string', description: 'The post’s slug, from list_posts.' } }, ['slug']),
+    execute: async ({ slug }) => {
+      const post = (await posts()).find((item) => item.slug === slug);
+      if (!post) throw new RangeError('No post has that slug. Use list_posts to see them.');
+      return { title: post.title, date: post.date, url: post.url, text: await prose(post.path) };
+    }
+  },
+  {
+    name: 'search_books', title: 'Search Christopher’s books',
+    description: 'Search the books Christopher has finished, with the rating he gave each one. Leave everything out to list them all. A null rating means he did not rate it.',
+    inputSchema: object({ query: { type: 'string', description: 'Words from a title or author.' }, minRating: int('Only books he rated this or higher.', 1, 5) }),
+    execute: async ({ query = '', minRating = 0 } = {}) => {
+      const { books } = await get('assets/data/books.json', 'json'); const words = String(query).toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      const found = books.filter((book) => (book.rating || 0) >= minRating && words.every((word) => `${book.title} ${book.author}`.toLocaleLowerCase().includes(word)));
+      return { count: found.length, books: found.map((book) => ({ title: book.title, author: book.author, rating: book.rating || null, pages: book.pages, dateRead: book.dateRead, url: `https://www.goodreads.com/book/show/${book.id}` })) };
+    }
+  },
+  {
+    name: 'plan_emergency_fund', title: 'Plan an emergency fund',
+    description: `Work out an emergency fund target, what is still to save and how long it takes. Assumes no interest or inflation. ${ILLUSTRATION}`,
+    inputSchema: object({ monthlyExpenses: num(`Essential monthly expenses, ${rupees}.`, 0.01, 1e8), savings: num(`Emergency savings so far, ${rupees}.`, 0, 1e8), months: int('Months to cover. Usually 6.', 1, 24), monthlyContribution: num(`Amount added each month, ${rupees}.`, 0, 1e8) }, ['monthlyExpenses', 'savings']),
+    execute: async ({ monthlyExpenses, savings, months = 6, monthlyContribution = 0 }) => {
+      const r = (await planner()).calculateFund({ expensesPaise: Math.round(monthlyExpenses * 100), savingsPaise: Math.round(savings * 100), months, contributionPaise: Math.round(monthlyContribution * 100) });
+      return { target: r.targetPaise / 100, stillToSave: r.gapPaise / 100, fullMonthsCovered: r.coveredMonths, monthsToTarget: r.monthsToGoal };
+    }
+  },
+  {
+    name: 'price_in_work_hours', title: 'Price in work hours',
+    description: 'Convert a price into the hours someone must work to pay for it.',
+    inputSchema: object({ price: num(`Price, ${rupees}.`, 0, 1e9), monthlyPay: num(`Monthly take-home pay, ${rupees}.`, 1, 1e9), weeklyHours: num('Hours worked a week. Usually 40 to 45.', 1, 100) }, ['price', 'monthlyPay', 'weeklyHours']),
+    execute: async ({ price, monthlyPay, weeklyHours }) => {
+      const r = (await calc()).workHours({ price, pay: monthlyPay, weekly: weeklyHours });
+      return { hours: round(r.hours), eightHourDays: round(r.days), hourlyPay: round(r.hourly), percentOfMonthlyPay: round(r.shareOfPay * 100) };
+    }
+  },
+  {
+    name: 'cost_of_waiting', title: 'Cost of waiting to save',
+    description: `Compare saving a monthly amount from today with starting some years later. The growth rate is the user’s assumption, so ask for it rather than choosing one. ${ILLUSTRATION}`,
+    inputSchema: object({ monthly: num(`Saved every month, ${rupees}.`, 0, 1e8), years: num('Years until the money is needed.', 1, 60), growthRate: num('Assumed yearly growth, in percent.', 0, 30), delayYears: num('Years waited before starting. Not more than years.', 0, 60) }, ['monthly', 'years', 'growthRate', 'delayYears']),
+    execute: async ({ monthly, years, growthRate, delayYears }) => {
+      const r = (await calc()).costOfWaiting({ monthly, rate: growthRate, years, delay: delayYears });
+      return { startToday: round(r.now), startLater: round(r.later), costOfWaiting: round(r.gap), depositsSkipped: round(r.unpaid), growthMissed: round(r.gap - r.unpaid) };
+    }
+  },
+  {
+    name: 'loan_prepayment', title: 'Loan prepayment',
+    description: `Work out how many months and how much interest an extra monthly payment saves on a fixed-rate loan. Ignores prepayment charges. ${ILLUSTRATION}`,
+    inputSchema: object({ principal: num(`Loan left to pay, ${rupees}.`, 1, 1e10), interestRate: num('Yearly interest, in percent.', 0, 40), years: num('Years left.', 1, 40), extraMonthly: num(`Extra paid each month, ${rupees}.`, 0, 1e9) }, ['principal', 'interestRate', 'years', 'extraMonthly']),
+    execute: async ({ principal, interestRate, years, extraMonthly }) => {
+      const r = (await calc()).loanPlan({ principal, rate: interestRate, years, extra: extraMonthly });
+      return { monthlyInstalment: round(r.emi), monthsWithoutExtra: r.base.months, monthsWithExtra: r.faster.months, monthsSaved: r.monthsSaved, interestSaved: round(r.interestSaved) };
+    }
+  },
+  {
+    name: 'books_left_to_read', title: 'Books left to read',
+    description: 'Estimate how many more books someone will read by an age they choose.',
+    inputSchema: object({ age: num('Current age.', 1, 120), booksPerYear: num('Books read a year.', 0, 365), untilAge: num('Age to keep reading until. The user’s choice, not a prediction.', 1, 120) }, ['age', 'booksPerYear', 'untilAge']),
+    execute: async ({ age, booksPerYear, untilAge }) => {
+      const r = (await calc()).booksLeft({ age, until: untilAge, perYear: booksPerYear, more: 12 });
+      return { books: r.books, withOneMoreAMonth: r.withMore, years: r.years };
+    }
+  },
+  {
+    name: 'history_clock', title: 'Human history as one day',
+    description: 'Place a moment on a 24-hour clock where midnight is 300,000 years ago, when our species appears, and the next midnight is now.',
+    inputSchema: object({ yearsAgo: num('How many years ago it happened.', 0, 300000) }, ['yearsAgo']),
+    execute: async ({ yearsAgo }) => {
+      const { yearsAgoToSecond, clockText, DAY, SPAN } = await calc();
+      if (!Number.isFinite(yearsAgo) || yearsAgo < 0 || yearsAgo > SPAN) throw new RangeError(`yearsAgo must be between 0 and ${SPAN}.`);
+      const second = yearsAgoToSecond(yearsAgo);
+      return { time: clockText(second), secondsBeforeMidnight: round(DAY - second, 1) };
+    }
+  },
+  {
+    name: 'meeting_cost', title: 'Meeting cost',
+    description: 'Work out what a meeting costs in salary, over 52 weeks of 40 hours.',
+    inputSchema: object({ people: int('People in the meeting.', 1, 500), averageSalary: num(`Average yearly salary, ${rupees}.`, 0, 1e10), minutes: num('Length of the meeting in minutes.', 0, 1440) }, ['people', 'averageSalary', 'minutes']),
+    execute: async ({ people, averageSalary, minutes }) => {
+      if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440) throw new RangeError('minutes must be between 0 and 1440.');
+      const perSecond = (await calc()).meetingRate({ people, salary: averageSalary });
+      return { cost: round(perSecond * minutes * 60), perMinute: round(perSecond * 60) };
+    }
+  }
+];
+
+// Chrome's trial uses document.modelContext. The December 2026 draft renames it to
+// window.toolManager and moves the descriptive fields into naturalLanguageProperties.
+export async function register(view = globalThis) {
+  const trial = view.document?.modelContext; const draft = view.toolManager;
+  const api = typeof trial?.registerTool === 'function' ? trial : typeof draft?.registerTool === 'function' ? draft : null;
+  if (!api) return 0;
+  const results = await Promise.allSettled(tools.map(async ({ name, title, description, inputSchema, execute }) => {
+    const run = async (input) => execute(input ?? {});
+    const outputSchema = { type: 'object' };
+    await api.registerTool(api === trial
+      ? { name, title, description, inputSchema, outputSchema, annotations: { readOnlyHint: true }, execute: run }
+      : { name, naturalLanguageProperties: { title, description, inputSchema, outputSchema, annotations: { effectHint: 'none' } }, execute: run });
+  }));
+  for (const result of results) if (result.status === 'rejected') console.warn('WebMCP tool not registered:', result.reason);
+  return results.filter((result) => result.status === 'fulfilled').length;
+}
+
+if (typeof window !== 'undefined') register(window);

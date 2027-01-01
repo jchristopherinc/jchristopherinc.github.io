@@ -5,10 +5,48 @@ permalink: /tools/
 ---
 <section class="tools-page" aria-labelledby="tools-title">
   <h1 id="tools-title">Tools</h1>
-  <div class="tools-list">
-    <a class="tools-item" href="{{ '/finance/' | relative_url }}">
-      <span><h2>Emergency fund planner</h2><small>Find your ₹ savings target and a path to it. No account or data upload.</small></span>
-      <span class="coins" aria-hidden="true"><i>₹</i><i>₹</i><i>₹</i></span>
-    </a>
-  </div>
+  <div class="chips tools-filter" id="tools-filter" role="group" aria-label="Show a category"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="money" aria-pressed="false">Money</button><button type="button" data-show="books" aria-pressed="false">Books and history</button><button type="button" data-show="work" aria-pressed="false">Work</button></div>
+  <section class="tools-group" data-group="money" aria-labelledby="group-money">
+    <h2 class="tools-group__name" id="group-money">Money</h2>
+    <div class="tools-list">
+      <a class="tools-item" href="{{ '/finance/' | relative_url }}">
+        <span><h2>Emergency fund planner</h2><small>Find your ₹ savings target and a path to it. No account or data upload.</small></span>
+        <span class="coins" aria-hidden="true"><i>₹</i><i>₹</i><i>₹</i></span>
+      </a>
+      <a class="tools-item tools-item--butter" href="{{ '/tools/work-hours/' | relative_url }}">
+        <span><h2>Cost in work hours</h2><small>See what a price tag costs in hours of your life, then let it wait 48 hours.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="46" fill="#fff"/><circle cx="60" cy="60" r="46" fill="none" stroke="#17183b" stroke-width="8"/><path class="spin" d="M60 60V30" stroke="#ff6b57" stroke-width="8" stroke-linecap="round"/><path d="M60 60l20 12" stroke="#17183b" stroke-width="8" stroke-linecap="round"/></svg>
+      </a>
+      <a class="tools-item tools-item--blue" href="{{ '/tools/waiting/' | relative_url }}">
+        <span><h2>What waiting costs</h2><small>Drag the day you start saving and watch the finish line move.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M8 104Q74 96 112 14v90z" fill="#fff"/><path class="nudge" d="M44 104Q88 98 112 52v52z" fill="#17183b"/></svg>
+      </a>
+      <a class="tools-item tools-item--pink" href="{{ '/tools/prepayment/' | relative_url }}">
+        <span><h2>Loan prepayment</h2><small>See how many months a little extra takes off a loan.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="8" y="20" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="8" y="42" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="8" y="64" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="8" y="86" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="30" y="20" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="30" y="42" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="30" y="64" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="30" y="86" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="52" y="20" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="52" y="42" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="52" y="64" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="52" y="86" width="17" height="17" rx="4" class="" fill="#17183b"/><rect x="74" y="20" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="74" y="42" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="74" y="64" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="74" y="86" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="96" y="20" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="96" y="42" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="96" y="64" width="17" height="17" rx="4" class="pop" fill="#fff"/><rect x="96" y="86" width="17" height="17" rx="4" class="pop" fill="#fff"/></svg>
+      </a>
+    </div>
+  </section>
+  <section class="tools-group" data-group="books" aria-labelledby="group-books">
+    <h2 class="tools-group__name" id="group-books">Books and history</h2>
+    <div class="tools-list">
+      <a class="tools-item tools-item--coral" href="{{ '/tools/books-left/' | relative_url }}">
+        <span><h2>Books left to read</h2><small>Your remaining books, lined up on a shelf.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect class="lift" x="6" y="30" width="16" height="74" rx="3" fill="#4d6bff"/><rect class="lift" x="24" y="18" width="16" height="86" rx="3" fill="#ff6b57"/><rect class="lift" x="42" y="40" width="16" height="64" rx="3" fill="#fff"/><rect class="lift" x="60" y="24" width="16" height="80" rx="3" fill="#7be0b6"/><rect class="lift" x="78" y="34" width="16" height="70" rx="3" fill="#ffe07a"/><rect class="lift" x="96" y="14" width="16" height="90" rx="3" fill="#17183b"/></svg>
+      </a>
+      <a class="tools-item tools-item--night" href="{{ '/tools/history/' | relative_url }}">
+        <span><h2>Human history in one day</h2><small>300,000 years squeezed into 24 hours. Farming shows up after 11 at night.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="44" fill="none" stroke="#3d4080" stroke-width="14"/><path d="M60 16A44 44 0 1 1 34 24.500" fill="none" stroke="#8fa6ff" stroke-width="14"/><circle class="spin" cx="60" cy="16" r="10" fill="#ffe07a"/></svg>
+      </a>
+    </div>
+  </section>
+  <section class="tools-group" data-group="work" aria-labelledby="group-work">
+    <h2 class="tools-group__name" id="group-work">Work</h2>
+    <div class="tools-list">
+      <a class="tools-item tools-item--blue" href="{{ '/tools/meeting/' | relative_url }}">
+        <span><h2>Meeting cost clock</h2><small>Watch the rupees tick by while someone shares their screen.</small></span>
+        <svg class="tools-item__art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><ellipse cx="60" cy="62" rx="34" ry="24" fill="#17183b"/><circle class="bobble" cx="60" cy="20" r="11" fill="#fff"/><circle class="bobble" cx="104" cy="46" r="11" fill="#ffe07a"/><circle class="bobble" cx="94" cy="92" r="11" fill="#8fa6ff"/><circle class="bobble" cx="28" cy="92" r="11" fill="#fff"/><circle class="bobble" cx="16" cy="46" r="11" fill="#7be0b6"/></svg>
+      </a>
+    </div>
+  </section>
 </section>

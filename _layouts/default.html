@@ -3,6 +3,7 @@
 <head>
   <meta charset="{{ site.encoding | default: 'utf-8' }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if site.webmcp_origin_trial %}<meta http-equiv="origin-trial" content="{{ site.webmcp_origin_trial | escape }}">{% endif %}
   <meta name="color-scheme" content="light dark">
   <script>
     // Set the scene before first paint. Older saved scenes map onto day and night.
@@ -32,15 +33,16 @@
   {% if site.comments.disqus %}<script src="https://{{ site.comments.disqus }}.disqus.com/embed.js" async></script>{% endif %}
   {% if site.comments.isso %}<script data-isso="https://{{ site.comments.isso }}" src="https://{{ site.comments.isso }}/js/embed.min.js" async></script>{% endif %}
   <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/webmcp.mjs' | relative_url }}"></script>
 </head>
-<body{% if page.url == '/books/' or page.url == '/tools/' or page.url == '/finance/' %} class="tool-surface"{% endif %}>
+<body{% if page.url == '/books/' or page.url == '/tools/' or page.url == '/finance/' or page.url contains '/tools/' %} class="tool-surface"{% endif %}>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap site-header__row">
       <a class="brand" href="{{ '/' | relative_url }}">{% include head-mark.svg %}Christopher</a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>Whoami</a>
-        <a href="{{ '/tools/' | relative_url }}"{% if page.url == '/tools/' or page.url == '/finance/' %} aria-current="page"{% endif %}>Tools</a>
+        <a href="{{ '/tools/' | relative_url }}"{% if page.url == '/tools/' or page.url == '/finance/' or page.url contains '/tools/' %} aria-current="page"{% endif %}>Tools</a>
         <a href="{{ '/blog/' | relative_url }}"{% if page.url == '/blog/' or page.layout == 'post' %} aria-current="page"{% endif %}>Blog</a>
         <a href="{{ '/books/' | relative_url }}"{% if page.url == '/books/' %} aria-current="page"{% endif %}>Books</a>
       </nav>
