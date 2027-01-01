@@ -40,8 +40,8 @@ test('calculators answer and reject bad input', async () => {
   assert.equal((await run('compare_saving_now_or_later', { monthly: 5000, years: 20, growthRate: 0, delayYears: 5 })).costOfWaiting, 300000);
   assert.equal((await run('calculate_loan_prepayment', { principal: 120000, interestRate: 0, years: 1, extraMonthly: 10000 })).monthsSaved, 6);
   assert.equal((await run('estimate_books_left_to_read', { age: 30, booksPerYear: 6, untilAge: 80 })).books, 300);
-  assert.equal((await run('convert_years_ago_to_clock_time', { yearsAgo: 11000 })).time, '23:07:12');
-  for (const [name, input] of [['convert_years_ago_to_clock_time', { yearsAgo: -1 }], ['calculate_meeting_cost', { people: 2, averageSalary: 1, minutes: 'ten' }], ['convert_price_to_work_hours', {}], ['calculate_loan_prepayment', { principal: '5' }]]) await assert.rejects(run(name, input), RangeError, name);
+  assert.equal((await run('convert_years_ago_to_clock', { yearsAgo: 11000 })).time, '23:07:12');
+  for (const [name, input] of [['convert_years_ago_to_clock', { yearsAgo: -1 }], ['calculate_meeting_cost', { people: 2, averageSalary: 1, minutes: 'ten' }], ['convert_price_to_work_hours', {}], ['calculate_loan_prepayment', { principal: '5' }]]) await assert.rejects(run(name, input), RangeError, name);
 });
 
 test('the layout loads WebMCP on every page', () => assert.match(read('_layouts/default.html'), /assets\/js\/webmcp\.mjs/));
@@ -59,6 +59,6 @@ test('the trial token is for this site and is added by script, not by the page',
 test('names start with a verb and wording describes rather than instructs', () => {
   const verbs = /^(get|find|list|read|search|plan|convert|compare|calculate|estimate|check|explain|simulate)_/; const orders = /\b(ask (the user|for)|use \w+ first|call it again|do not guess|you must|leave (them|everything) out)\b/i;
   const words = (value) => (value && typeof value === 'object' ? Object.entries(value).flatMap(([key, v]) => (key === 'description' && typeof v === 'string' ? [v] : words(v))) : []);
-  for (const tool of tools) { assert.match(tool.name, verbs); for (const text of words(tool)) assert.doesNotMatch(text, orders, tool.name); assert.ok(tool.description.length <= 500, tool.name); }
+  for (const tool of tools) { assert.match(tool.name, verbs); assert.ok(tool.name.length <= 30, tool.name); for (const text of words(tool)) assert.doesNotMatch(text, orders, tool.name); assert.ok(tool.description.length <= 500, tool.name); }
   assert.equal(new Set(tools.map((tool) => tool.name)).size, tools.length);
 });

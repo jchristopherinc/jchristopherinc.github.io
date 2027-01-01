@@ -126,7 +126,7 @@ export const tools = [
     }
   },
   {
-    name: 'convert_years_ago_to_clock_time', title: 'Human history as one day',
+    name: 'convert_years_ago_to_clock', title: 'Human history as one day',
     description: 'Convert a number of years ago into a time on a 24-hour clock where midnight is 300,000 years ago, when our species appears, and the next midnight is now.',
     inputSchema: object({ yearsAgo: num('How many years ago it happened.', 0, 300000) }, ['yearsAgo']),
     execute: async ({ yearsAgo }) => {
