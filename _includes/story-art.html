@@ -1,0 +1,4 @@
+{% comment %} Picture for a post. Set `art: bay | ride | team | note` in a post's front matter to choose one. {% endcomment %}
+{%- assign art = include.post.art -%}
+{%- unless art -%}{%- case include.post.slug -%}{%- when 'a-lady-by-the-bay-of-bengal' -%}{%- assign art = 'bay' -%}{%- when 'a-ride-to-nowhere' -%}{%- assign art = 'ride' -%}{%- when 'how-to-assemble-a-rockstar-team' -%}{%- assign art = 'team' -%}{%- endcase -%}{%- endunless -%}
+{%- case art -%}{%- when 'bay' -%}{% include story-bay.svg %}{%- when 'ride' -%}{% include story-ride.svg %}{%- when 'team' -%}{% include story-team.svg %}{%- else -%}{% include story-note.svg %}{%- endcase -%}

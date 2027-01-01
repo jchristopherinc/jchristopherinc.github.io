@@ -3,27 +3,48 @@ layout: default
 ---
 {% if page.name == 'index.html' %}
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="eyebrow"><span class="eyebrow-line"></span> HELLO, I’M CHRISTOPHER</p>
-    <h1 id="hero-title">I make things<br>that <em>make sense.</em></h1>
-    <p class="hero-intro">I'm a programmer and Principal Software Engineer in Chennai, India. I write software for a living, and write about the things I learn along the way.</p>
-    <div class="hero-actions"><a class="button" href="{{ '/about/' | relative_url }}">More about me <span aria-hidden="true">↗</span></a><a class="text-link" href="#writing">Explore my writing <span aria-hidden="true">↓</span></a></div>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="art-frame">
-      {% include atlas-detail.svg %}
-      <span class="art-caption">A MAP OF WHAT MATTERS</span><span class="art-index">01 — ∞</span>
+  <div class="wrap hero__grid">
+    <h1 id="hero-title">I make things that make sense.</h1>
+    <div class="bubble" id="bubble" aria-live="polite">
+      <p id="bubble-text">I'm Christopher, a programmer and Principal Software Engineer in Chennai, India. This is what's on my mind. Pick something.</p>
+      <a class="text-link" id="bubble-link" href="{{ '/about/' | relative_url }}">More about me</a>
     </div>
-    <span class="art-footnote">AN ONGOING EXPLORATION</span>
+    <div class="mind" id="mind">
+      <div class="mind__tilt" id="mind-tilt">
+        {% include head.svg %}
+        {% include thoughts.html %}
+      </div>
+      <button type="button" class="button mind__shake" id="shake">Shake my head</button>
+    </div>
   </div>
 </section>
-<section class="intro-strip" aria-label="A little more about me"><span class="strip-label">A LITTLE CONTEXT <span aria-hidden="true">↘</span></span><p>I work mostly with <strong>Java and JavaScript</strong>, sometimes explore <strong>Elixir</strong> for fun, and remain endlessly curious about what makes good ideas work.</p></section>
-<section class="writing-section" id="writing" aria-labelledby="writing-title">
-  <div class="section-heading"><div><p class="eyebrow">THE NOTEBOOK / 01</p><h2 id="writing-title">Words &amp; <em>wonderings.</em></h2></div><p>Fiction, non-fiction, technical things, and anything else that stays on my mind long enough to write down.</p></div>
-  <div class="post-list">{% for post in site.posts limit: 4 %}<a class="post-row" href="{{ post.url | relative_url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%d %b %Y' }}</time><span class="post-title">{{ post.title | escape }}</span><span class="row-arrow" aria-hidden="true">↗</span></a>{% endfor %}</div>
-  <a class="all-writing" href="{{ '/blog/' | relative_url }}">Visit the blog <span aria-hidden="true">↗</span></a>
+<section class="path" aria-labelledby="path-title">
+  <div class="wrap">
+    <h2 id="path-title">Experiences</h2>
+    <ol class="steps">
+      <li><h3>Student</h3><p>M.Sc. Software Engineering at Bannari Amman Institute of Technology. Also put together a team of 25.</p></li>
+      <li><h3>Staff Engineer</h3><p>At <a href="https://www.freshworks.com/">Freshworks</a>, working on <a href="https://www.freshchat.com/">Freshchat</a>.</p></li>
+      <li><h3>Founding Principal Software Engineer</h3><p>At <a href="https://zepic.com">ZEPIC</a>, where I am today.</p></li>
+    </ol>
+  </div>
 </section>
-<section class="closing" aria-labelledby="closing-title"><p class="eyebrow">STILL CURIOUS?</p><h2 id="closing-title">The best conversations<br>start with <em>hello.</em></h2><div class="closing-links"><a href="https://github.com/jchristopherinc" target="_blank" rel="noopener noreferrer">Find me on GitHub <span aria-hidden="true">↗</span></a><a href="https://twitter.com/jchristopherinc" target="_blank" rel="noopener noreferrer">Say hi on Twitter <span aria-hidden="true">↗</span></a></div></section>
+<section class="words" id="writing" aria-labelledby="writing-title">
+  <div class="wrap">
+    <div class="section-heading"><h2 id="writing-title">Words</h2><p>Fiction, non-fiction, technical things, and anything else that stays on my mind long enough to write down.</p></div>
+    <div class="stories stories--home">{% for post in site.posts limit: 3 %}{% include story.html post=post %}{% endfor %}</div>
+    <a class="text-link" href="{{ '/blog/' | relative_url }}">Visit the blog</a>
+  </div>
+</section>
+<section class="shelf" id="shelf" aria-labelledby="shelf-title" data-books-url="{{ '/assets/data/books.json' | relative_url }}" data-cover-base="{{ '/assets/images/book-covers/' | relative_url }}">
+  <div class="wrap">
+    <div class="section-heading"><h2 id="shelf-title">Other people's words</h2><p>Books I've finished. Thicker spines are longer books, and a star marks the ones I gave five.</p></div>
+    <div class="shelf__stage" id="shelf-stage" hidden>
+      <a class="shelf__card" id="shelf-card" target="_blank" rel="noopener noreferrer"><img alt="" width="150" height="225" id="shelf-cover"><span><strong id="shelf-book"></strong><span id="shelf-author"></span><span id="shelf-meta"></span></span></a>
+      <div class="shelf__row" id="shelf-row" role="group" aria-label="Books. Use the arrow keys to move."></div>
+    </div>
+    <a class="text-link" href="{{ '/books/' | relative_url }}">Open the reading log</a>
+  </div>
+</section>
 {% else %}
-<section class="archive-page"><p class="eyebrow">THE NOTEBOOK / ALL ENTRIES</p><h1>The <em>blog.</em></h1><p class="archive-intro">Fiction, non-fiction, technical things, and whatever else caught my attention.</p><div class="post-list">{% for post in site.posts %}<a class="post-row" href="{{ post.url | relative_url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%d %b %Y' }}</time><span class="post-title">{{ post.title | escape }}</span><span class="row-arrow" aria-hidden="true">↗</span></a>{% endfor %}</div></section>
+<section class="archive-page"><h1>The blog</h1><p class="lede">Fiction, non-fiction, technical things, and whatever else caught my attention.</p><div class="stories">{% for post in site.posts %}{% include story.html post=post %}{% endfor %}</div></section>
 {% endif %}

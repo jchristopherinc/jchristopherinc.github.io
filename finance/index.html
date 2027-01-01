@@ -6,8 +6,7 @@ permalink: /finance/
 <link rel="stylesheet" href="{{ '/assets/css/finance.css' | relative_url }}">
 <article class="fund" aria-labelledby="fund-title">
   <header class="fund-intro">
-    <p class="eyebrow">TOOLS / 01</p>
-    <h1 id="fund-title">Emergency fund <em>planner.</em></h1>
+    <h1 id="fund-title">Emergency fund planner</h1>
     <p>Find your target and a path to it. Your numbers stay in this browser.</p>
   </header>
   <noscript><p class="fund-error">This planner needs JavaScript to calculate. Enable it to use the form; no numbers are sent to a server.</p></noscript>
@@ -26,13 +25,14 @@ permalink: /finance/
       <label for="fund-contribution">Monthly contribution <span>₹ per month, optional</span></label>
       <input id="fund-contribution" name="contribution" inputmode="decimal" type="text" autocomplete="off" placeholder="e.g. 10000">
       <p id="fund-error" class="fund-error" role="alert" hidden></p>
-      <button class="button" type="submit">Calculate my target <span aria-hidden="true">↗</span></button>
+      <button class="button" type="submit">Calculate my target</button>
     </form>
     <section class="fund-results" aria-labelledby="fund-results-title" aria-live="polite" aria-atomic="true">
       <p class="eyebrow">YOUR PLAN / ₹</p>
       <h2 id="fund-results-title">What the numbers say.</h2>
       <p id="fund-empty" class="fund-empty">Enter your numbers to see a target and a simple contribution timeline.</p>
       <div id="fund-figures" hidden>
+        <div id="fund-jars" class="fund-jars" aria-hidden="true"></div>
         <dl>
           <div><dt>Emergency fund target</dt><dd id="fund-target"></dd></div>
           <div><dt>Still to save</dt><dd id="fund-gap"></dd></div>

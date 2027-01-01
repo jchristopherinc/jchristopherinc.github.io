@@ -27,6 +27,13 @@ form.addEventListener('submit', (event) => {
       result.monthsToGoal === null ? 'Add a contribution to estimate a timeline' :
       `${result.monthsToGoal} ${result.monthsToGoal === 1 ? 'month' : 'months'} at this contribution`);
     output('fund-method', 'Target = monthly essentials × target months. Gap = target minus current savings (minimum ₹0). Coverage shows full months plus savings toward the next month. Timeline rounds the gap ÷ monthly contribution up to whole months.');
+    // One coin per target month; covered months are filled.
+    document.getElementById('fund-jars').replaceChildren(...Array.from({ length: Number(form.elements.months.value) }, (_, index) => {
+      const coin = document.createElement('i');
+      if (index < result.coveredMonths) coin.className = 'is-covered';
+      coin.style.setProperty('--i', index);
+      return coin;
+    }));
     empty.hidden = true; figures.hidden = false;
   } catch (cause) {
     figures.hidden = true; empty.hidden = false;

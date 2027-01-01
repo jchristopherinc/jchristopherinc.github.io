@@ -1,43 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-scene="night">
+<html lang="en" data-theme="light" data-scene="day">
 <head>
   <meta charset="{{ site.encoding | default: 'utf-8' }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <script>
+    // Set the scene before first paint. Older saved scenes map onto day and night.
     (() => {
-      const key = 'christopher-scene';
-      const root = document.documentElement;
       let saved;
-      try { saved = localStorage.getItem(key); } catch (_) { /* Storage may be unavailable. */ }
-      if (!['night', 'focus', 'wander'].includes(saved)) {
-        let previous;
-        try { previous = localStorage.getItem('christopher-theme'); } catch (_) { /* Storage may be unavailable. */ }
-        saved = previous === 'light' ? 'focus' : 'night';
-      }
-      const order = ['night', 'focus', 'wander'];
-      const apply = () => {
-        const scene = order.includes(saved) ? saved : 'night';
-        root.dataset.scene = scene;
-        root.dataset.theme = scene === 'focus' ? 'light' : 'dark';
-        const toggle = document.getElementById('scene-toggle');
-        if (toggle) {
-          const next = order[(order.indexOf(scene) + 1) % order.length];
-          toggle.setAttribute('aria-label', `Scene: ${scene}. Switch to ${next}.`);
-        }
-      };
-      apply();
-      document.addEventListener('DOMContentLoaded', () => {
-        apply();
-        document.getElementById('scene-toggle').addEventListener('click', () => {
-          saved = order[(order.indexOf(saved) + 1) % order.length];
-          try { localStorage.setItem(key, saved); } catch (_) { /* Still works for this page. */ }
-          apply();
-        });
-      });
-      window.addEventListener('storage', (event) => {
-        if (event.key === key) { saved = event.newValue; apply(); }
-      });
+      try { saved = localStorage.getItem('christopher-scene'); } catch (_) { /* Storage may be unavailable. */ }
+      const night = saved === 'night' || saved === 'wander';
+      document.documentElement.dataset.scene = night ? 'night' : 'day';
+      document.documentElement.dataset.theme = night ? 'dark' : 'light';
     })();
   </script>
   <title>{% if page.title and page.title != 'Home' %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
@@ -45,8 +19,10 @@
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 | escape }}">
   <meta name="author" content="{{ page.author | default: site.author | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&family=Gabarito:wght@500..900&display=swap">
   <link rel="stylesheet" href="{{ '/assets/css/portfolio.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/atlas.css' | relative_url }}">
   {% if site.plugins contains 'jekyll-feed' %}<link rel="alternate" type="application/atom+xml" href="{{ '/feed.xml' | relative_url }}" title="{{ site.title | escape }}">{% endif %}
   {% if page.mathjax or site.mathjax %}
   <link rel="stylesheet" href="{{ '/assets/katex/katex.min.css' | relative_url }}">
@@ -55,40 +31,31 @@
   {% endif %}
   {% if site.comments.disqus %}<script src="https://{{ site.comments.disqus }}.disqus.com/embed.js" async></script>{% endif %}
   {% if site.comments.isso %}<script data-isso="https://{{ site.comments.isso }}" src="https://{{ site.comments.isso }}/js/embed.min.js" async></script>{% endif %}
+  <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
 </head>
-<body{% if page.url == '/tools/' or page.url == '/finance/' %} class="tool-surface"{% endif %}>
-  {% unless page.url == '/books/' or page.url == '/tools/' or page.url == '/finance/' %}
-  <div class="atlas-atmosphere" aria-hidden="true">
-    <div class="atlas-atmosphere__grid"></div>
-    <div class="atlas-atmosphere__glow"></div>
-    <svg class="atlas-atmosphere__paths" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
-      <path d="M-80 370 C160 280 225 420 405 350 S670 120 860 245 S1190 360 1530 145"/>
-      <path d="M-80 720 C140 570 220 720 420 575 S690 495 875 610 S1220 500 1520 630"/>
-      <path d="M405 350 Q510 455 420 575 M860 245 Q960 410 875 610"/>
-      <circle cx="405" cy="350" r="4"/><circle cx="420" cy="575" r="4"/><circle cx="860" cy="245" r="4"/><circle cx="875" cy="610" r="4"/><circle cx="1190" cy="300" r="4"/>
-    </svg>
-    <span class="atlas-atmosphere__point atlas-atmosphere__point--one"></span>
-    <span class="atlas-atmosphere__point atlas-atmosphere__point--two"></span>
-    <span class="atlas-atmosphere__point atlas-atmosphere__point--three"></span>
-  </div>
-  {% endunless %}
+<body{% if page.url == '/books/' or page.url == '/tools/' or page.url == '/finance/' %} class="tool-surface"{% endif %}>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap">
-    <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true">C<span>.</span></span><span class="brand-name">Christopher<span class="brand-sub">/ maker & writer</span></span></a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>Whoami</a>
-      <a href="{{ '/tools/' | relative_url }}"{% if page.url == '/tools/' or page.url == '/finance/' %} aria-current="page"{% endif %}>Tools</a>
-      <a href="{{ '/blog/' | relative_url }}"{% if page.url == '/blog/' or page.layout == 'post' %} aria-current="page"{% endif %}>Blog</a>
-      <a href="{{ '/books/' | relative_url }}"{% if page.url == '/books/' %} aria-current="page"{% endif %}>Books</a>
-      <a class="nav-contact" href="https://github.com/jchristopherinc" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
-    </nav>
-    <button type="button" id="scene-toggle" class="scene-toggle" aria-label="Scene: night. Switch to focus."><span class="scene-toggle__mark" aria-hidden="true"><span></span><span></span><span></span></span></button>
+  <header class="site-header">
+    <div class="wrap site-header__row">
+      <a class="brand" href="{{ '/' | relative_url }}">{% include head-mark.svg %}Christopher</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>Whoami</a>
+        <a href="{{ '/tools/' | relative_url }}"{% if page.url == '/tools/' or page.url == '/finance/' %} aria-current="page"{% endif %}>Tools</a>
+        <a href="{{ '/blog/' | relative_url }}"{% if page.url == '/blog/' or page.layout == 'post' %} aria-current="page"{% endif %}>Blog</a>
+        <a href="{{ '/books/' | relative_url }}"{% if page.url == '/books/' %} aria-current="page"{% endif %}>Books</a>
+      </nav>
+      <button type="button" id="scene-toggle" class="scene-toggle" aria-label="Go to sleep: switch to night">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="eye-open"><path d="M4 24Q24 4 44 24 24 44 4 24z"/><circle class="pupil" cx="24" cy="24" r="8"/></g><path class="eye-shut" d="M5 21q19 17 38 0M12 28l-4 6M24 31v7M36 28l4 6"/></svg>
+      </button>
+    </div>
   </header>
-  <main id="main" class="wrap">{{ content }}</main>
-  <footer class="site-footer wrap">
-    <div><span class="footer-mark">C<span>.</span></span><p>Thoughts, experiences, words.</p></div>
-    <nav aria-label="Elsewhere"><a href="{{ '/about/' | relative_url }}">Whoami</a><a href="{{ '/tools/' | relative_url }}">Tools</a><a href="{{ '/blog/' | relative_url }}">Blog</a><a href="{{ '/books/' | relative_url }}">Books</a><a href="https://github.com/jchristopherinc" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://twitter.com/jchristopherinc" target="_blank" rel="noopener noreferrer">Twitter ↗</a><a href="{{ '/feed.xml' | relative_url }}">RSS ↗</a></nav>
-    <small>Made with curiosity · Christopher</small>
+  <main id="main"{% unless page.layout == 'home' and page.name == 'index.html' %} class="wrap"{% endunless %}>{{ content }}</main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <h2>The best conversations start with <button type="button" id="hello" aria-label="Say hello another way"><span id="hello-word" aria-live="polite">hello.</span></button></h2>
+      <div class="site-footer__links"><a class="button" href="https://github.com/jchristopherinc" target="_blank" rel="noopener noreferrer">Find me on GitHub</a><a class="button" href="https://twitter.com/jchristopherinc" target="_blank" rel="noopener noreferrer">Say hi on Twitter</a></div>
+      <nav aria-label="Elsewhere"><a href="{{ '/about/' | relative_url }}">Whoami</a><a href="{{ '/tools/' | relative_url }}">Tools</a><a href="{{ '/blog/' | relative_url }}">Blog</a><a href="{{ '/books/' | relative_url }}">Books</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a></nav>
+    </div>
   </footer>
 </body>
 </html>

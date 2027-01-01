@@ -1,0 +1,1 @@
+<a class="story" href="{{ include.post.url | relative_url }}">{% include story-art.html post=include.post %}<span class="story__text"><span class="story__title">{{ include.post.title | escape }}</span><time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: '%d %b %Y' }}</time></span></a>

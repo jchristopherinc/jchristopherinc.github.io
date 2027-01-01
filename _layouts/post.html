@@ -2,15 +2,18 @@
 layout: default
 ---
 <article class="content-page post-page">
-  <a class="back-link top-back" href="{{ '/blog/' | relative_url }}"><span aria-hidden="true">←</span> Blog</a>
-  <header class="post-heading"><p class="eyebrow">FROM THE NOTEBOOK</p><h1>{{ page.title | escape }}<span class="heading-period">.</span></h1><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: site.date_format }}</time></header>
-  <div class="prose">{{ content }}</div>
+  <header class="post-heading">
+    <div class="post-heading__art">{% include story-art.html post=page %}</div>
+    <div><a class="text-link" href="{{ '/blog/' | relative_url }}">All posts</a><h1>{{ page.title | escape }}</h1><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: site.date_format }}</time></div>
+  </header>
+  <div class="sheet"><div class="prose">{{ content }}</div>
   {% if site.comments.isso %}<hr><div id="isso-thread"></div>{% endif %}
   {% if site.comments.disqus %}<hr><div id="disqus_thread"></div><a href="https://disqus.com" class="dsq-brlink">comments powered by Disqus</a>{% endif %}
+  </div>
 </article>
 {% if site.post_footer and page.previous.url or site.post_footer and page.next.url %}
 <nav class="post-pagination" aria-label="Adjacent posts">
-  {% if page.next.url %}<a href="{{ page.next.url | relative_url }}"><small>← NEWER</small><span>{{ page.next.title | escape }}</span></a>{% else %}<span></span>{% endif %}
-  {% if page.previous.url %}<a href="{{ page.previous.url | relative_url }}"><small>OLDER →</small><span>{{ page.previous.title | escape }}</span></a>{% endif %}
+  {% if page.next.url %}<a href="{{ page.next.url | relative_url }}"><small>Newer</small><span>{{ page.next.title | escape }}</span></a>{% else %}<span></span>{% endif %}
+  {% if page.previous.url %}<a href="{{ page.previous.url | relative_url }}"><small>Older</small><span>{{ page.previous.title | escape }}</span></a>{% endif %}
 </nav>
 {% endif %}
