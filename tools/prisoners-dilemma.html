@@ -1,0 +1,42 @@
+---
+layout: default
+title: The prisoner’s dilemma
+permalink: /tools/prisoners-dilemma/
+excerpt: "Share or take? Play four strangers, then watch kindness, greed and grudges compete."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="prisoners-dilemma">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>The prisoner’s dilemma</h1><p class="lede">Share or take? Play four strangers, then let them all compete.</p></header>
+  <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">You meet the same people again and again. Each time, you both choose to share or to take. Who does best in the end?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1"></h2><p class="lesson__say" id="pd-say" aria-live="polite"></p>
+      <div id="pd-controls" hidden>
+        <p class="lesson__mark">How many times each pair meets</p><div class="chips" id="pd-meetings" role="group" aria-label="Meetings"><button type="button" value="1" aria-pressed="false">Once</button><button type="button" value="3" aria-pressed="false">3</button><button type="button" value="10" aria-pressed="true">10</button><button type="button" value="20" aria-pressed="false">20</button></div>
+        <p class="lesson__mark lesson__gap">How often someone slips up</p><div class="chips" id="pd-mistakes" role="group" aria-label="Mistakes"><button type="button" value="0" aria-pressed="true">Never</button><button type="button" value="0.05" aria-pressed="false">1 in 20</button><button type="button" value="0.2" aria-pressed="false">1 in 5</button></div>
+        <p class="lesson__say lesson__gap">Political scientist Robert Axelrod ran computer tournaments like this, and Copycat won. It’s better known as “tit for tat”. Later research found it can open the door to a more forgiving strategy.</p>
+        <p><a class="text-link" href="https://pubmed.ncbi.nlm.nih.gov/7466396/" target="_blank" rel="noopener noreferrer">Source: Science, 1981</a></p><p><a class="text-link" href="https://www.nature.com/articles/355250a0" target="_blank" rel="noopener noreferrer">Source: Nature, 1992</a></p>
+      </div></div>
+    </section>
+    <section class="stage stage--pink" id="gs-stage" aria-label="Game" hidden>
+      <div id="pd-play">
+        <h2 class="stage__big" id="pd-big"></h2><p id="pd-turn" role="status"></p>
+        <ul class="payoffs"><li>Both share <b>3 each</b></li><li>Both take <b>1 each</b></li><li>One takes <b>5 for them, 0 for the other</b></li></ul>
+        <div class="turns"><p>You</p><ol id="pd-mine"></ol><p>Them</p><ol id="pd-theirs"></ol></div>
+        <p class="tool__buttons" id="pd-choose"><button type="button" class="button" id="pd-share">Share</button><button type="button" class="button" id="pd-take">Take</button></p>
+        <p id="pd-result" aria-live="polite"></p><p class="tool__buttons"><button type="button" class="button" id="pd-next" hidden></button></p>
+        <p class="turns__foot"><b id="pd-total"></b> <button type="button" class="text-link" id="pd-skip">Skip to the tournament</button></p>
+      </div>
+      <div id="pd-town" hidden>
+        <h2 class="stage__big" id="pd-year"></h2><p id="pd-score"></p>
+        <ul class="rivals" id="pd-bars"></ul>
+        <canvas class="years" id="pd-years" role="img" aria-label="How the mix of strategies changes over 40 generations"></canvas><p class="axis"><span>Start</span><span>40 generations</span></p>
+        <p class="tool__buttons"><button type="button" class="button" id="pd-again">Run it again</button><button type="button" class="text-link" id="pd-back">Play the strangers again</button></p>
+      </div>
+    </section>
+  </div>
+  <p class="tool__note">A simple model with five fixed strategies. Add different ones and the winner can change. Real people also talk, remember, and choose who they deal with.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/prisoners-dilemma.mjs' | relative_url }}"></script>

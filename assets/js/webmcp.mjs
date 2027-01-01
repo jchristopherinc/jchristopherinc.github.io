@@ -213,6 +213,16 @@ export const tools = [
       const { settle, run, summary } = await import('../tools/neighbours.mjs'); const rule = { want: wantAlikePercent / 100, limit: likeVariety === true ? .9 : 1 }; const start = settle(); const end = run(start, rule); const s = summary(end.town, rule);
       return { alikePercentBefore: round(summary(start, rule).alike * 100), alikePercentAfter: round(s.alike * 100), stillWantToMove: s.unhappy, moves: end.moves, lesson: new URL('tools/neighbourhoods/', site).href };
     }
+  },
+  {
+    name: 'simulate_prisoners_dilemma', title: 'Simulate the prisoner’s dilemma',
+    description: 'Let five strategies (always kind, taker, copycat, grudger, forgiver) play the repeated prisoner’s dilemma for 40 generations, where higher earners grow. Returns each one’s final share. A teaching model: other strategies could change the winner.',
+    inputSchema: object({ meetings: int('Times each pair meets.', 1, 50), mistakePercent: num('Chance that a move comes out wrong.', 0, 50) }),
+    execute: async ({ meetings = 10, mistakePercent = 0 } = {}) => {
+      if (!Number.isInteger(meetings) || meetings < 1 || meetings > 50) throw new RangeError('meetings must be a whole number from 1 to 50.'); if (!(mistakePercent >= 0 && mistakePercent <= 50)) throw new RangeError('mistakePercent must be from 0 to 50.');
+      const { NAMES, STRATEGIES, compete } = await import('../tools/trust.mjs'); const end = compete({ rounds: meetings, mistakes: mistakePercent / 100, generations: 40 }).at(-1);
+      return { finalSharePercent: Object.fromEntries(NAMES.map((name, i) => [STRATEGIES[name].name, round(end[i] * 100, 1)])), lesson: new URL('tools/prisoners-dilemma/', site).href };
+    }
   }
 ];
 
