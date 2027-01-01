@@ -1,0 +1,31 @@
+---
+layout: default
+title: Why the rich get richer
+permalink: /tools/coin-flips/
+excerpt: "A hundred people bet on fair coin flips. Nobody cheats, and a few still end up with most of the money."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<article class="tool" data-tool="coin-flips">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Why the rich get richer</h1><p class="lede">A hundred people, ₹100 each, and nothing but fair coin flips.</p></header>
+  <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">Two people meet, flip a fair coin, and bet part of what the poorer one has. After hundreds of rounds, who has the money?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1">Fair flips, unfair ending</h2><p class="lesson__say">Say you’re the poorer one. Win 20%, then lose 20%, and your ₹100 is now ₹96. The richer person barely felt either flip. So a bit of early luck makes you safer, and a bit of bad luck is hard to climb out of.</p><a class="text-link" href="https://www.scientificamerican.com/article/is-inequality-inevitable/" target="_blank" rel="noopener noreferrer">Source: Scientific American, 2019</a>
+      <p class="lesson__mark lesson__gap">Now share a little back after each round</p><div class="chips" id="cf-tax" role="group" aria-label="Tax shared equally"><button type="button" data-tax="0" aria-pressed="true">Nothing</button><button type="button" data-tax="0.01" aria-pressed="false">1%</button><button type="button" data-tax="0.05" aria-pressed="false">5%</button></div>
+      <div class="field lesson__gap"><label for="cf-share">Size of each bet <span>part of the poorer person’s money</span> <b id="cf-share-now"></b></label><input type="range" id="cf-share" min="5" max="50" step="5" value="20"></div>
+      </div>
+    </section>
+    <section class="stage stage--blue" id="gs-stage" aria-label="Simulation" hidden>
+      <h2 class="stage__big" id="cf-big"></h2>
+      <canvas class="wealth" id="cf-bars" role="img" aria-label="One bar for each person, from poorest to richest"></canvas>
+      <p class="axis"><span>Poorest</span><span id="cf-round"></span><span>Richest</span></p>
+      <p class="tool__buttons"><button type="button" class="button" id="cf-play">Start betting</button><button type="button" class="text-link" id="cf-new">New town, new luck</button></p>
+      <dl class="figures"><div><dt>You, in coral</dt><dd id="cf-you"></dd></div><div><dt>Richest person</dt><dd id="cf-rich"></dd></div><div><dt>People under ₹10</dt><dd id="cf-poor"></dd></div></dl>
+      <p id="cf-say2" role="status"></p>
+    </section>
+  </div>
+  <p class="tool__note">The dashed line marks the ₹100 everyone starts with. This is a toy known as the yard-sale model. It leaves out work, skill, prices and family, so it shows that luck alone can do this, not that luck is the whole story.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/coin-flips.mjs' | relative_url }}"></script>

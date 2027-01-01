@@ -172,6 +172,27 @@ export const tools = [
       const [{ lessons, NUDGES, SCENES }, { partingTime }] = await Promise.all([import('../tools/three-body-lessons.mjs'), import('../tools/gravity.mjs')]);
       return { lesson: new URL('tools/three-body/', site).href, points: lessons.filter((item) => item.ask).map(({ title, say, url }) => ({ title, text: say, source: url || null })), timeUntilCopiesPart: NUDGES.map(([by]) => ({ nudge: by, simulatedSeconds: round(partingTime(SCENES.tangle, by), 1) })) };
     }
+  },
+  {
+    name: 'simulate_natural_selection', title: 'Simulate natural selection',
+    description: 'Run a small random simulation: a bird eats the beetles that stand out, and survivors have similar young. Returns how well the population matches the ground before and after. A teaching model.',
+    inputSchema: object({ ground: { type: 'string', enum: ['sand', 'moss', 'bark'], description: 'Ground the beetles live on.' }, rounds: int('Rounds of eating and breeding.', 1, 50), youngDiffer: { type: 'boolean', description: 'False makes every young beetle an exact copy.' } }, ['ground']),
+    execute: async ({ ground, rounds = 6, youngDiffer = true }) => {
+      const { PLACES, evolve } = await import('../tools/evolve.mjs');
+      if (!Object.hasOwn(PLACES, ground)) throw new RangeError('ground must be sand, moss or bark.'); if (!Number.isInteger(rounds) || rounds < 1 || rounds > 50) throw new RangeError('rounds must be a whole number from 1 to 50.');
+      return { percentMatchedEachRound: evolve({ place: PLACES[ground].shade, rounds, vary: youngDiffer !== false }).matches, lesson: new URL('tools/natural-selection/', site).href };
+    }
+  },
+  {
+    name: 'simulate_fair_bets', title: 'Simulate fair bets',
+    description: 'Run the yard-sale model: 100 people start with ₹100 and bet on fair coin flips. Returns how the money ends up. Random, so results differ each time. A toy model, not a full account of real inequality.',
+    inputSchema: object({ rounds: int('Rounds of betting. Everyone plays about once a round.', 1, 2000), betPercent: num('Size of each bet, as a percentage of the poorer person’s money.', 1, 100), taxPercent: num('Percentage taken from everyone after each round and shared out equally.', 0, 100) }),
+    execute: async ({ rounds = 300, betPercent = 20, taxPercent = 0 } = {}) => {
+      const { town, round: bet, summary } = await import('../tools/fortunes.mjs');
+      if (!Number.isInteger(rounds) || rounds < 1 || rounds > 2000) throw new RangeError('rounds must be a whole number from 1 to 2000.');
+      let money = town(); for (let i = 0; i < rounds; i++) money = bet(money, { share: betPercent / 100, tax: taxPercent / 100 });
+      const r = summary(money); return { topTenHoldPercent: round(r.topTen * 100, 1), bottomHalfHoldPercent: round(r.bottomHalf * 100, 1), richest: round(r.richest), peopleUnder10Rupees: r.nearlyBroke, lesson: new URL('tools/coin-flips/', site).href };
+    }
   }
 ];
 
