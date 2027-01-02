@@ -1,5 +1,5 @@
 import { workHours, costOfWaiting, futureValue, loanPlan, extraToFinish, booksLeft, yearsAgoToSecond, secondToYearsAgo, clockText, meetingRate, subscriptionCost, familyLine, ancestorAt, relation, DAY } from './calc.mjs';
-import { moments } from './moments.mjs';
+import { moments, stops } from './moments.mjs';
 import { questions, decide } from './decide.mjs';
 import { topics, commonGround, hello, INTRO } from './me.mjs';
 
@@ -316,7 +316,7 @@ tools.subscriptions = () => {
 };
 
 tools['family-line'] = () => {
-  const COLOURS = ['#8fa6ff', '#ffe07a', '#7be0b6', '#ffb0d6', '#fff']; const year = new Date().getFullYear(); const past = moments(year);
+  const COLOURS = ['#8fa6ff', '#ffe07a', '#7be0b6', '#ffb0d6', '#fff']; const year = new Date().getFullYear(); const past = stops(year); let picked = null;
   let at = 0; let moving = 0; let line = null; let flags = new Map();
   const near = (n, step) => Math.round(n / step) * step;
   const born = (n) => { const ago = line.age + n * line.gap; const when = year - ago; if (ago >= 12000) return `about ${count.format(near(ago, 1000))} years ago`; if (n < 2) return n ? `around ${Math.round(when)}` : `in ${when}`; const step = ago > 2000 ? 100 : 10; return when > 0 ? `around ${near(when, step)}` : `around ${Math.max(step, near(1 - when, step))} BCE`; };
@@ -327,6 +327,9 @@ tools['family-line'] = () => {
     if (flags.has(i)) group.append(draw('path', { d: `M0 ${top - 4}v-34h30l-8 10 8 10H0`, fill: '#ffe07a', stroke: '#ffe07a', 'stroke-width': 3 }));
     return group;
   }
+  let ahead = null; const people = (n) => n === 1 ? '1 person' : `${count.format(n)} people`;
+  // Keep the current stop in view inside the list, without moving the page.
+  function reveal(button) { const list = $('fl-moments'); const top = button.offsetTop - list.offsetTop; if (top < list.scrollTop || top + button.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 2; }
   function paintQueue() { const first = Math.max(0, Math.floor(at) - 4); $('fl-people').replaceChildren(...Array.from({ length: 10 }, (_, k) => first + k).filter((i) => i <= line.last).map((i) => person(i, 300 + (i - at) * 84))); }
   function label() {
     const n = Math.round(at); const range = $('fl-walk'); range.value = Math.log(n + 1) / Math.log(line.last + 1) * 1000; paint(range);
@@ -334,23 +337,30 @@ tools['family-line'] = () => {
     text('fl-line', `Born ${born(n)}.${n ? ` ${plural(n, 'person')} back. Standing a metre apart, the queue is ${length(n)} long.`.replace('persons', 'people') : ' The front of the queue.'}`);
     $('fl-back').disabled = n >= line.last; $('fl-forward').disabled = n <= 0;
     const here = past.filter((e) => e.n === n && n); for (const e of past) e.button.toggleAttribute('data-on', here.includes(e));
-    $('fl-moment').hidden = !here.length;
-    if (here.length) { const e = here[0]; text('fl-title', here.map((x) => x.name).join(' and ')); text('fl-text', `${e.when[0].toUpperCase()}${e.when.slice(1)}. ${e.say}`); $('fl-source').href = e.url; text('fl-source', `Source: ${e.source}`); }
+    $('fl-source').hidden = !here.length; $('fl-next').hidden = !!here.length; if (here.length && !moving) reveal(here[0].button);
+    if (!here.length) {
+      const next = past.findLast((e) => e.n > n); const last = past.find((e) => e.n && e.n < n); $('fl-moment').hidden = !next || !!moving; if (!next || moving) return;
+      const away = next.n - n; text('fl-title', n ? 'Somewhere in between' : 'You’re at the front'); text('fl-text', `${last ? `${last.name}: ${people(n - last.n)} ago. ` : ''}${next.name}: ${people(away)} further back.`);
+      text('fl-next', `Walk to ${next.name}`); ahead = next; return;
+    }
+    $('fl-moment').hidden = false;
+    if (here.length) { const e = here.includes(picked) ? picked : here[0]; const also = here.filter((x) => x !== e).map((x) => x.name); text('fl-title', e.name); text('fl-text', `${e.when[0].toUpperCase()}${e.when.slice(1)}. ${e.say}${also.length ? ` Also in her time: ${also.join(', ')}.` : ''}`); $('fl-source').href = e.url; text('fl-source', `Source: ${e.source}`); }
   }
   function halt() { cancelAnimationFrame(moving); moving = 0; }
   function jump(n) { halt(); at = clamp(n, 0, line.last); paintQueue(); label(); }
   function walk(n) {
     if (calm) { jump(n); return; } halt(); const from = Math.log(at + 1); const to = Math.log(n + 1); const start = performance.now(); const time = clamp(500 + Math.abs(to - from) * 260, 500, 2200);
-    const step = (now) => { const t = Math.min(1, (now - start) / time); const ease = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; at = t === 1 ? n : Math.exp(from + (to - from) * ease) - 1; paintQueue(); label(); if (t < 1) moving = requestAnimationFrame(step); };
+    const step = (now) => { const t = Math.min(1, (now - start) / time); const ease = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; at = t === 1 ? n : Math.exp(from + (to - from) * ease) - 1; if (t === 1) moving = 0; paintQueue(); label(); if (t < 1) moving = requestAnimationFrame(step); };
     moving = requestAnimationFrame(step);
   }
-  for (const e of past) { e.button = make('button'); e.button.type = 'button'; e.button.addEventListener('click', () => walk(e.n)); const item = make('li'); item.append(e.button); $('fl-moments').prepend(item); }
+  for (const e of past) { e.button = make('button'); e.button.type = 'button'; e.button.addEventListener('click', () => { picked = e; walk(e.n); }); const item = make('li'); item.append(e.button); $('fl-moments').prepend(item); }
   render = () => {
     const v = read(); if (!v) return; v.birth = Math.round(v.birth); halt();
     line = familyLine({ birth: v.birth, gap: v.gap, year }); flags = new Map();
     for (const e of past) { e.n = ancestorAt(line, e.ago); e.button.replaceChildren(make('b', '', e.n ? count.format(e.n) : 'You'), make('span', '', e.name)); if (e.n) flags.set(e.n, e); }
     jump(Math.min(Math.round(at), line.last));
   };
+  $('fl-next').addEventListener('click', () => { if (ahead) { picked = ahead; walk(ahead.n); } });
   $('fl-walk').addEventListener('input', (event) => jump(Math.round(Math.exp(event.target.value / 1000 * Math.log(line.last + 1)) - 1)));
   $('fl-back').addEventListener('click', () => jump(Math.round(at) + 1)); $('fl-forward').addEventListener('click', () => jump(Math.round(at) - 1));
   const queue = $('fl-queue'); let grip = null;

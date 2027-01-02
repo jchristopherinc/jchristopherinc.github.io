@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { subscriptionCost, familyLine, ancestorAt, relation } from '../../assets/tools/calc.mjs';
 import { questions, verdicts, decide } from '../../assets/tools/decide.mjs';
-import { moments } from '../../assets/tools/moments.mjs';
+import { moments, stops } from '../../assets/tools/moments.mjs';
 import { tools } from '../../assets/js/webmcp.mjs';
 const run = (name, input) => tools.find((tool) => tool.name === name).execute(input);
 
@@ -40,4 +40,8 @@ test('the WebMCP actions answer and refuse bad input', async () => {
   assert.match((await run('check_if_meeting_needed', { personal: false, together: false, know: false })).verdict, /let it go/);
   const tool = tools.find((item) => item.name === 'check_if_meeting_needed');
   for (const [id, { ask }] of Object.entries(questions)) { assert.ok(tool.inputSchema.properties[id]); if (id !== 'outcome') assert.equal(tool.inputSchema.properties[id].description, ask); }
+});
+test('family line stops keep every clock moment, in order, each with a source', () => {
+  const list = stops(2027); assert.deepEqual(list.map((e) => e.ago), list.map((e) => e.ago).sort((a, b) => b - a)); for (const e of moments(2027)) assert.ok(list.some((x) => x.name === e.name));
+  assert.equal(new Set(list.map((e) => e.name)).size, list.length); for (const e of list) { assert.match(e.url, /^https:/); assert.ok(e.ago > 0 && e.say && e.when); }
 });
