@@ -6,7 +6,7 @@ export function price(year) { if (!Number.isInteger(year) || year < FIRST || yea
 export const buys = (amount, from, to) => amount * price(from) / price(to); // what the same note is worth later
 export const needs = (amount, from, to) => amount * price(to) / price(from); // what it takes to buy the same things
 export function between(from, to) {
-  const years = to - from; const rate = years > 0 ? ((price(to) / price(from)) ** (1 / years) - 1) * 100 : 0; let worst = null; for (let y = from + 1; y <= to; y++) { const rise = (price(y) / price(y - 1) - 1) * 100; if (!worst || rise > worst.rise) worst = { year: y, rise }; }
+  const years = to - from; const rate = years > 0 ? ((price(to) / price(from)) ** (1 / years) - 1) * 100 : 0; let worst = null; for (let y = from + 1; y <= to; y++) { const rise = (price(y) / price(y - 1) - 1) * 100; if (rise > 0 && (!worst || rise > worst.rise)) worst = { year: y, rise }; }
   return { years, rate, worst };
 }
 export function halved(from) { for (let y = from + 1; y <= LAST; y++) if (price(y) >= price(from) * 2) return y; return null; }

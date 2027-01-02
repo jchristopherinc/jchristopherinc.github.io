@@ -261,7 +261,7 @@ export const tools = [
     inputSchema: object({ month: int('Month the ship is ready to leave. 1 is January.', 1, 12) }, ['month']),
     execute: async ({ month } = {}) => {
       const { voyage, date } = await import('../tools/voyage.mjs'); const trip = voyage(month - 1);
-      return { note: 'A model. Times follow Pliny for the outward trip and assume the return took as long. The sail to Rome is a modern estimate.', readyOn: date(trip.start), arrives: date(trip.end), totalDays: trip.days, daysWaiting: trip.waiting, legs: trip.legs.map(({ kind, days, say }) => ({ kind, days, about: say })), lesson: new URL('tools/pepper-route/', site).href };
+      return { note: 'A model. Times follow Pliny for the outward trip and assume the return took as long. The sail to Rome is a modern estimate. Pliny has ships leaving India in December or early January; the model allows November to mid February.', readyOn: date(trip.start), arrives: date(trip.end), totalDays: trip.days, daysWaiting: trip.waiting, legs: trip.legs.map(({ kind, days, say }) => ({ kind, days, about: say })), lesson: new URL('tools/pepper-route/', site).href };
     }
   },
   {
@@ -269,9 +269,9 @@ export const tools = [
     description: 'Simulate outbreaks of flu, polio or measles in a town of 1,000 people with a chosen share vaccinated. Returns the average number who catch it over 20 runs and the share needed to stop it spreading.',
     inputSchema: object({ disease: { type: 'string', enum: ['flu', 'polio', 'measles'], description: 'Which disease.' }, vaccinatedPercent: num('Share of people vaccinated.', 0, 100) }, ['disease', 'vaccinatedPercent']),
     execute: async ({ disease, vaccinatedPercent } = {}) => {
-      const { DISEASES, PEOPLE, FIRST, needed, outbreak } = await import('../tools/epidemic.mjs'); if (!Object.hasOwn(DISEASES, disease)) throw new RangeError('disease must be flu, polio or measles.'); if (!(vaccinatedPercent >= 0 && vaccinatedPercent <= 100)) throw new RangeError('vaccinatedPercent must be from 0 to 100.');
+      const { DISEASES, PEOPLE, FIRST, needed, outbreak } = await import('../tools/epidemic.mjs'); if (!Object.hasOwn(DISEASES, disease)) throw new RangeError('disease must be flu, polio or measles.'); if (typeof vaccinatedPercent !== 'number' || !(vaccinatedPercent >= 0 && vaccinatedPercent <= 100)) throw new RangeError('vaccinatedPercent must be from 0 to 100.');
       const { r0 } = DISEASES[disease]; const runs = Array.from({ length: 20 }, () => outbreak({ r0, vaccinated: vaccinatedPercent / 100 }).caught);
-      return { note: 'A teaching model with random mixing and a vaccine that always works. Not medical advice.', people: PEOPLE, illAtStart: FIRST, eachCouldInfect: r0, averageCaught: round(runs.reduce((a, b) => a + b) / runs.length, 0), fewest: Math.min(...runs), most: Math.max(...runs), vaccinatedPercentToStopIt: round(needed(r0) * 100, 0), lesson: new URL('tools/outbreak/', site).href };
+      return { note: 'A teaching model with random mixing and a vaccine that always works. Real flu needs a higher share than this model gives. Not medical advice.', people: PEOPLE, illAtStart: FIRST, eachCouldInfect: r0, averageCaught: round(runs.reduce((a, b) => a + b) / runs.length, 0), fewest: Math.min(...runs), most: Math.max(...runs), vaccinatedPercentToStopIt: Math.ceil(needed(r0) * 100), lesson: new URL('tools/outbreak/', site).href };
     }
   },
   {
@@ -279,7 +279,7 @@ export const tools = [
     description: 'Simulate cars on a 230 metre ring road after one driver taps the brakes, and report whether the slowdown fades or becomes a jam. Can include one calm driver who holds a steady speed.',
     inputSchema: object({ cars: int('Cars on the ring.', 8, 26), calmDriver: { type: 'boolean', description: 'Whether one driver holds a steady speed for the second half.' } }, ['cars']),
     execute: async ({ cars, calmDriver = false } = {}) => {
-      if (!Number.isInteger(cars) || cars < 8 || cars > 26) throw new RangeError('cars must be a whole number from 8 to 26.'); const { settle } = await import('../tools/ring-road.mjs'); const end = settle(cars, { seconds: 480, calm: calmDriver === true });
+      if (!Number.isInteger(cars) || cars < 8 || cars > 26) throw new RangeError('cars must be a whole number from 8 to 26.'); if (typeof calmDriver !== 'boolean') throw new TypeError('calmDriver must be true or false.'); const { settle } = await import('../tools/ring-road.mjs'); const end = settle(cars, { seconds: 480, calm: calmDriver === true });
       return { note: 'A simple driver model tuned to behave like the 2008 experiment by Sugiyama and others.', jam: end.slowest < 6, averageKmh: round(end.average, 1), slowestKmh: round(end.slowest, 1), fastestKmh: round(end.fastest, 1), lesson: new URL('tools/traffic-jam/', site).href };
     }
   },
@@ -288,7 +288,7 @@ export const tools = [
     description: 'Calculate how inflation in India changed what an amount of rupees could buy between two years from 1960 to 2025, using World Bank consumer prices.',
     inputSchema: object({ amount: num(`Amount ${rupees}.`, 1, 1e12), fromYear: int('Starting year.', 1960, 2025), toYear: int('Ending year. 2025 when left out.', 1960, 2025) }, ['amount', 'fromYear']),
     execute: async ({ amount, fromYear, toYear } = {}) => {
-      const { LAST, SOURCE, buys, needs, between } = await import('../tools/rupee.mjs'); const to = toYear ?? LAST; if (!(amount >= 1 && amount <= 1e12)) throw new RangeError('amount must be from 1 to 1,000,000,000,000.'); const worth = buys(amount, fromYear, to); if (to < fromYear) throw new RangeError('toYear must not be before fromYear.'); const sum = between(fromYear, to);
+      const { LAST, SOURCE, buys, needs, between } = await import('../tools/rupee.mjs'); const to = toYear ?? LAST; if (typeof amount !== 'number' || !(amount >= 1 && amount <= 1e12)) throw new RangeError('amount must be from 1 to 1,000,000,000,000.'); const worth = buys(amount, fromYear, to); if (to < fromYear) throw new RangeError('toYear must not be before fromYear.'); const sum = between(fromYear, to);
       return { note: 'Based on average consumer prices. Personal costs differ.', fromYear, toYear: to, sameMoneyBuys: round(worth), neededForSameThings: round(needs(amount, fromYear, to)), averageRisePercent: round(sum.rate, 1), ...(sum.worst ? { fastestYear: { year: sum.worst.year, risePercent: round(sum.worst.rise, 1) } } : {}), source: SOURCE, lesson: new URL('tools/rupee-value/', site).href };
     }
   }

@@ -12,7 +12,7 @@ export const waitForMediterranean = (day) => until(day, 68, 314); // 10 March to
 export function voyage(month) {
   if (!Number.isInteger(month) || month < 0 || month > 11) throw new RangeError('month must be a whole number from 1 to 12.');
   let day = dayOf(month); const start = day; const legs = []; const add = (kind, place, days, say) => { if (days) legs.push({ kind, place, days, from: day, say }); day += days; };
-  add('wait', 'muziris', waitForMonsoon(day), 'Stuck at Muziris, waiting for the wind to turn.');
+  add('wait', 'muziris', waitForMonsoon(day), wind(day) === 'arabia' ? 'Too late to go. The wind would turn before you got across, so you wait for the next one.' : 'Stuck at Muziris, waiting for the wind to turn.');
   add('sail', 'sea', 40, 'Across the open Arabian Sea with the wind behind you.'); add('sail', 'red', 30, 'Up the Red Sea to Berenike.');
   add('walk', 'desert', 12, 'Camels across the desert, mostly by night.'); add('sail', 'nile', 12, 'Down the Nile to Alexandria.');
   add('wait', 'alexandria', waitForMediterranean(day), 'Stuck in Alexandria. Few captains risk the Mediterranean in winter.'); add('sail', 'med', 55, 'To Rome, against the wind most of the way.');

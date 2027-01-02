@@ -12,6 +12,8 @@ export function guess(options, right, done) {
     });
   });
 }
+// Write only when the words change, so screen readers aren't told the same thing twice.
+export const say = (id, words) => { if ($(id).textContent !== words) text(id, words); };
 // A slider that fills as it moves, with its value written in the label.
 export function slide(id, label, moved) {
   const input = $(id); const paint = () => { input.style.setProperty('--at', `${(input.value - input.min) / (input.max - input.min) * 100}%`); const words = label(Number(input.value)); if ($(`${id}-now`)) text(`${id}-now`, words); input.setAttribute('aria-valuetext', words); };

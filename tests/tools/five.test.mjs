@@ -13,7 +13,7 @@ test('every Tamil letter starts as one shape and ends as two', () => {
   for (const l of LETTERS) { assert.equal(l.tamil.length, 3); assert.equal(l.round.length, 2); assert.deepEqual(shapeIn(l, 'tamil', ROOT_UNTIL), shapeIn(l, 'round', ROOT_UNTIL)); assert.notDeepEqual(shapeIn(l, 'tamil', 2000), shapeIn(l, 'round', 2000)); for (const y of [-200, 400, 900, 1500, 2000]) for (const b of ['tamil', 'round']) for (const p of shapeIn(l, b, y).flat()) assert.ok(p.every((n) => n >= 0 && n <= 100), `${l.now} ${y}`); }
 });
 test('names are spelt in Tamil and in Brahmi', () => {
-  assert.equal(toTamil('Priya'), 'ப்ரிய'); assert.equal(toTamil('Muthu'), 'முது'); assert.equal(toTamil('Senthil'), 'ஸெந்தில்'); assert.equal(toTamil('123'), '');
+  assert.equal(toTamil('Priya'), 'ப்ரியா'); assert.equal(toTamil('Muthu'), 'முது'); assert.equal(toTamil('Senthil'), 'செந்தில்'); assert.equal(toTamil('123'), '');
   assert.equal(toBrahmi('தமிழ்'), '\u{11022}\u{1102b}\u{1103a}\u{11035}\u{11046}\u200c'); assert.equal(toBrahmi('abc'), '');
 });
 test('the pepper ship waits for the right wind', () => {
@@ -37,4 +37,9 @@ test('agents can use the five new lessons', async () => {
   assert.equal((await run('get_tamil_letter_history', { word: 'தமிழ்' })).tamilBrahmi, toBrahmi('தமிழ்')); assert.equal((await run('simulate_pepper_voyage', { month: 6 })).arrives, '4 May'); assert.equal((await run('simulate_outbreak', { disease: 'measles', vaccinatedPercent: 100 })).averageCaught, 0);
   assert.equal((await run('simulate_traffic_jam', { cars: 22 })).jam, true); assert.equal((await run('simulate_traffic_jam', { cars: 22, calmDriver: true })).jam, false); assert.equal((await run('calculate_rupee_value', { amount: 100, fromYear: 1990 })).sameMoneyBuys, 9.85);
   await assert.rejects(run('simulate_pepper_voyage', { month: 13 }), RangeError); await assert.rejects(run('simulate_outbreak', { disease: 'plague', vaccinatedPercent: 5 }), RangeError); await assert.rejects(run('calculate_rupee_value', { amount: 100, fromYear: 2020, toYear: 2000 }), RangeError);
+});
+test('problems found in review stay fixed', async () => {
+  for (const [name, tamil] of [['Sundar', 'சுந்தர்'], ['Kavitha', 'கவிதா'], ['Selvi', 'செல்வி'], ['முthu', 'முது'], ['Øyvind', 'ஒய்விந்த்'], ['ஶ்ரீ', 'ஶ்ரீ'], ['', '']]) assert.equal(toTamil(name), tamil);
+  assert.ok(toBrahmi('ஶ்ரீ').startsWith('\u{11030}')); assert.match(voyage(2).legs[0].say, /Too late/); assert.match(voyage(5).legs[0].say, /wind to turn/); assert.equal(between(1975, 1976).worst, null);
+  assert.equal((await run('simulate_outbreak', { disease: 'flu', vaccinatedPercent: 100 })).vaccinatedPercentToStopIt, 24); await assert.rejects(run('simulate_outbreak', { disease: 'flu', vaccinatedPercent: null })); await assert.rejects(run('simulate_traffic_jam', { cars: 22, calmDriver: 'true' }), TypeError);
 });
