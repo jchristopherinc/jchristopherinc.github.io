@@ -235,6 +235,15 @@ export const tools = [
       const { NAMES, STRATEGIES, compete } = await import('../tools/trust.mjs'); const end = compete({ rounds: meetings, mistakes: mistakePercent / 100, generations: 40 }).at(-1);
       return { note: 'A teaching model. A different mix of strategies can have a different winner.', finalSharePercent: Object.fromEntries(NAMES.map((name, i) => [STRATEGIES[name].name, round(end[i] * 100, 1)])), lesson: new URL('tools/prisoners-dilemma/', site).href };
     }
+  },
+  {
+    name: 'get_keeladi_finds_by_depth', title: 'What was found at Keeladi, by depth',
+    description: 'Get what archaeologists recorded at a depth at Keeladi, an early historic site in Tamil Nadu: the soil layer, each find with its exact depth and trench, any carbon date, and sources. Covers every foot when none is given.',
+    inputSchema: object({ foot: int('Feet below the surface. 1 is the first foot.', 1, 14) }),
+    execute: async ({ foot: n } = {}) => {
+      const { foot, FEET, SOURCES } = await import('../tools/keeladi-finds.mjs'); const list = n === undefined ? Array.from({ length: FEET }, (_, i) => i + 1) : [n];
+      return { note: 'Finds come from different trenches, so equal depth is not equal age. The dating of the site is disputed. Soil layers are from trench YC1, and their edges are approximate.', feet: list.map(foot).map((f) => ({ foot: f.n, centimetres: [round(f.from * 100, 0), round(f.to * 100, 0)], layers: f.layers.map(({ name, soil, finds }) => ({ name, soil, finds })), finds: f.finds.map((find) => ({ name: find.name, metres: find.depth, trench: find.trench, about: find.say, ...(find.date ? { carbonDate: find.date } : {}), source: SOURCES[find.source].url })) })), lesson: new URL('tools/keeladi/', site).href };
+    }
   }
 ];
 
