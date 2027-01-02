@@ -4,7 +4,7 @@ title: Books left to read
 permalink: /tools/books-left/
 excerpt: "See how many more books you might read, lined up on a shelf."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <article class="tool" data-tool="books-left">
   <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Books left to read</h1><p class="lede">However many it is, it’s a number. Choose well.</p></header>
   <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
@@ -21,4 +21,4 @@ excerpt: "See how many more books you might read, lined up on a shelf."
   </div>
   <p class="tool__note">The age you stop is your choice, not a prediction. Calculated in this browser. Nothing you enter is sent anywhere.</p>
 </article>
-<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -1,7 +1,7 @@
 import { FOOT, FEET, LAYERS, NATURAL, SOURCES, foot, mainLayer } from './keeladi-finds.mjs';
 
 const $ = (id) => document.getElementById(id); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pit = $('kd-pit'); const LAST = FEET + 1; let at = 0; let locked = 0; let lastWheel = 0; let lastSize = 0;
+const pit = $('kd-pit'); const LAST = FEET + 1; let at = 0;
 const clay = '#c8603a'; const ink = '#17183b';
 const ART = {
   well: `<g fill="${clay}" stroke="${ink}" stroke-width="3"><path d="M14 46v14q26 12 52 0V46M14 30v14q26 12 52 0V30"/><path d="M14 18v10q26 12 52 0V18"/><ellipse cx="40" cy="18" rx="26" ry="9" fill="${ink}"/></g>`,
@@ -17,7 +17,7 @@ const ART = {
 const make = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
 const cm = (m) => Math.round(m * 100);
 
-// The wall is one drawing, to scale: one foot of soil is one screen of the pit.
+// The wall is one drawing, to scale: every foot is the same height on the page.
 function wall() {
   const deep = FEET * FOOT; const y = (m) => m / deep * 1400; const edge = (m, seed) => Array.from({ length: 11 }, (_, i) => `${i * 10},${(y(m) + Math.sin(i * 1.7 + seed) * 2.4).toFixed(1)}`);
   let top = 0; const bands = [...LAYERS, { ...NATURAL, to: deep }].map((layer, i) => { const upper = i ? edge(top, i) : ['0,0', '100,0']; const lower = layer.to >= deep ? ['0,1401', '100,1401'] : edge(layer.to, i + 1); top = layer.to; return `<polygon points="${[...upper, ...lower.reverse()].join(' ')}" fill="${layer.colour}"/>`; });
@@ -45,25 +45,18 @@ function arrange() {
     for (let i = 1; i < tops.length; i++) tops[i] = Math.max(tops[i], tops[i - 1] + tall); let floor = room - tall; for (let i = tops.length - 1; i >= 0; i--) { tops[i] = Math.min(tops[i], floor); floor = tops[i] - tall; } items.forEach((item, i) => { item.style.top = `${Math.max(0, tops[i])}px`; });
   }
 }
+const sections = () => [...pit.querySelectorAll('.foot')];
 function status() {
   $('kd-depth').textContent = !at ? 'Surface' : at > FEET ? 'Natural soil' : `${at} ${at === 1 ? 'foot' : 'feet'} down`; $('kd-up').disabled = !at; $('kd-down').textContent = !at ? 'Start digging' : at === LAST ? 'Climb out' : 'Dig a foot'; $('kd-bar').style.width = `${at / LAST * 100}%`;
-  [...pit.querySelectorAll('.foot')].forEach((section, i) => section.classList.toggle('is-here', i === at));
 }
-const line = () => document.querySelector('.site-header').offsetHeight + 8;
-const settle = () => { const off = $('kd-dig').getBoundingClientRect().top - line(); if (Math.abs(off) > 10) window.scrollBy({ top: off, behavior: calm ? 'auto' : 'smooth' }); };
-function go(n) { const next = Math.min(LAST, Math.max(0, n)); pit.scrollTo({ top: next * pit.clientHeight, behavior: calm ? 'auto' : 'smooth' }); }
+// The page scrolls as usual. These only follow along, or move the page when a button is pressed.
+const header = () => document.querySelector('.site-header').offsetHeight;
+function go(n) {
+  const section = sections()[Math.min(LAST, Math.max(0, n))]; const box = section.getBoundingClientRect(); const room = innerHeight - header() - $('kd-tools').offsetHeight;
+  window.scrollBy({ top: box.top - header() - Math.max(0, (room - box.height) / 2), behavior: calm ? 'auto' : 'smooth' });
+}
+function follow() { queued = false; const middle = header() + (innerHeight - header()) * .45; const next = Math.max(0, sections().findLastIndex((section) => section.getBoundingClientRect().top <= middle)); if (next !== at) { at = next; status(); } }
+let queued = false; addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(follow); } }, { passive: true });
+$('kd-down').addEventListener('click', () => go(at === LAST ? 0 : at + 1)); $('kd-up').addEventListener('click', () => go(at - 1));
 
-// One turn of the wheel, or one flick of a trackpad, is one foot.
-pit.addEventListener('wheel', (event) => {
-  if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return; const card = event.target.closest('.foot__card'); if (card && (event.deltaY > 0 ? card.scrollTop + card.clientHeight < card.scrollHeight - 2 : card.scrollTop > 2)) { locked = performance.now() + 400; return; }
-  const now = performance.now(); const size = Math.abs(event.deltaY); const fresh = now - lastWheel > 140 || size > lastSize * 1.6 + 4; const down = event.deltaY > 0; lastWheel = now; lastSize = size;
-  const off = $('kd-dig').getBoundingClientRect().top - line(); if ((down && off > 12) || (!down && off < -12)) { event.preventDefault(); window.scrollBy(0, down ? Math.min(off, size) : -Math.min(-off, size)); locked = now + 250; return; }
-  if (now < locked) { event.preventDefault(); return; } if ((down && at === LAST) || (!down && !at)) { if (!fresh) event.preventDefault(); return; }
-  event.preventDefault(); if (!fresh) return; locked = now + 520; go(at + (down ? 1 : -1));
-}, { passive: false });
-pit.addEventListener('keydown', (event) => { if (event.target.closest('button, a')) return; const by = { ArrowDown: 1, PageDown: 1, ' ': event.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[event.key]; const to = { Home: 0, End: LAST }[event.key]; if (by === undefined && to === undefined) return; if ((by > 0 && at === LAST) || (by < 0 && !at)) return; event.preventDefault(); settle(); go(to ?? at + by); });
-pit.addEventListener('scroll', () => { const next = Math.round(pit.scrollTop / pit.clientHeight); if (next !== at) { at = next; status(); settle(); } }, { passive: true });
-$('kd-down').addEventListener('click', () => { settle(); go(at === LAST ? 0 : at + 1); }); $('kd-up').addEventListener('click', () => { settle(); go(at - 1); });
-
-wall(); $('kd-ground').append(...Array.from({ length: FEET }, (_, i) => panel(i + 1)));
-let height = 0; new ResizeObserver(() => { if (pit.clientHeight !== height) { height = pit.clientHeight; pit.scrollTo({ top: at * height, behavior: 'instant' }); } arrange(); }).observe(pit); status();
+wall(); $('kd-ground').append(...Array.from({ length: FEET }, (_, i) => panel(i + 1))); new ResizeObserver(() => { arrange(); follow(); }).observe(pit); status();

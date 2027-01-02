@@ -4,7 +4,7 @@ title: Loan prepayment
 permalink: /tools/prepayment/
 excerpt: "See how many months and how much interest a little extra takes off a loan."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <article class="tool" data-tool="prepayment">
   <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Loan prepayment</h1><p class="lede">Pay a little extra each month and watch the last years disappear.</p></header>
   <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
@@ -21,4 +21,4 @@ excerpt: "See how many months and how much interest a little extra takes off a l
   </div>
   <p class="tool__note">Assumes a fixed rate, whole years left, and that every extra rupee goes straight to the principal. Lenders differ on prepayment charges and rounding, so check yours. An illustration, not advice. Calculated in this browser. Nothing you enter is sent anywhere.</p>
 </article>
-<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

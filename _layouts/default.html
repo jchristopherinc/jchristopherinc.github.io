@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&family=Gabarito:wght@500..900&display=swap">
-  <link rel="stylesheet" href="{{ '/assets/css/portfolio.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/portfolio.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {% if site.plugins contains 'jekyll-feed' %}<link rel="alternate" type="application/atom+xml" href="{{ '/feed.xml' | relative_url }}" title="{{ site.title | escape }}">{% endif %}
   {% if page.mathjax or site.mathjax %}
   <link rel="stylesheet" href="{{ '/assets/katex/katex.min.css' | relative_url }}">
@@ -36,8 +36,10 @@
   {% endif %}
   {% if site.comments.disqus %}<script src="https://{{ site.comments.disqus }}.disqus.com/embed.js" async></script>{% endif %}
   {% if site.comments.isso %}<script data-isso="https://{{ site.comments.isso }}" src="https://{{ site.comments.isso }}/js/embed.min.js" async></script>{% endif %}
-  <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
-  <script type="module" src="{{ '/assets/js/webmcp.mjs' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  {%- assign modules = site.static_files | where: 'extname', '.mjs' %}
+  <script type="importmap">{"imports":{ {%- for file in modules -%}{% unless forloop.first %},{% endunless %}"{{ file.path | relative_url }}":"{{ file.path | relative_url }}?v={{ site.time | date: '%s' }}"{%- endfor -%} }}</script>
+  <script type="module" src="{{ '/assets/js/webmcp.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body{% if page.url == '/books/' or page.url == '/tools/' or page.url == '/finance/' or page.url contains '/tools/' %} class="tool-surface"{% endif %}>
   <a class="skip-link" href="#main">Skip to content</a>

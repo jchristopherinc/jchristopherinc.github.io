@@ -4,7 +4,7 @@ title: Emergency fund planner
 permalink: /finance/
 excerpt: "Find your emergency savings target in rupees, and how long it takes to get there."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/finance.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/finance.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <article class="fund" aria-labelledby="fund-title">
   <header class="fund-intro">
     <h1 id="fund-title">Emergency fund planner</h1>
@@ -46,4 +46,4 @@ excerpt: "Find your emergency savings target in rupees, and how long it takes to
   </div>
   <p id="fund-privacy" class="fund-privacy">Count essentials such as housing, groceries, utilities, medicines and required debt payments—not discretionary expenses. Calculated in this browser only. Inputs are not saved, uploaded, or sent to a server. Reloading or leaving this page clears them. This is a planning illustration, not financial or investment advice; it assumes no interest, inflation, or change in expenses.</p>
 </article>
-<script type="module" src="{{ '/assets/finance/main.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/finance/main.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -4,7 +4,7 @@ title: Natural selection
 permalink: /tools/natural-selection/
 excerpt: "Play the hungry bird. Eat the beetles you can see, and watch the rest evolve."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <article class="tool" data-tool="natural-selection">
   <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Natural selection</h1><p class="lede">Play a hungry bird, and change a whole population without meaning to.</p></header>
   <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
@@ -27,4 +27,4 @@ excerpt: "Play the hungry bird. Eat the beetles you can see, and watch the rest 
   </div>
   <p class="tool__note">A simple model: 24 beetles, one trait, and one reason to die. Real evolution juggles many traits and plenty of plain luck. “Let a bird finish” mostly picks beetles that stand out, with a few lucky and unlucky ones.</p>
 </article>
-<script type="module" src="{{ '/assets/tools/natural-selection.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/tools/natural-selection.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

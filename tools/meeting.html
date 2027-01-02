@@ -4,7 +4,7 @@ title: Meeting cost clock
 permalink: /tools/meeting/
 excerpt: "Watch what a meeting costs in salaries, minute by minute."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <article class="tool" data-tool="meeting">
   <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Meeting cost clock</h1><p class="lede">Start it when the meeting starts. Try not to look at it.</p></header>
   <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
@@ -20,4 +20,4 @@ excerpt: "Watch what a meeting costs in salaries, minute by minute."
   </div>
   <p class="tool__note">Salary only, spread over 52 weeks of 40 hours. The real cost of a job is higher, and some meetings are worth it. Calculated in this browser. Nothing you enter is sent anywhere.</p>
 </article>
-<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

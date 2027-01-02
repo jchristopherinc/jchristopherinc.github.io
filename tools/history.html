@@ -4,7 +4,7 @@ title: Human history in one day
 permalink: /tools/history/
 excerpt: "300,000 years of human history squeezed into 24 hours. See where any moment lands."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <article class="tool" data-tool="history">
   <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Human history in one day</h1><p class="lede">If our species appeared at midnight, when did everything else happen?</p></header>
   <noscript><p>This tool needs JavaScript to calculate. Nothing you enter is sent anywhere.</p></noscript>
@@ -18,4 +18,4 @@ excerpt: "300,000 years of human history squeezed into 24 hours. See where any m
   </div>
   <p class="tool__note">The day spans 300,000 years, from the Jebel Irhoud fossils to now, so one second is about three and a half years. Older dates are approximate and some are debated; each moment links to its source.</p>
 </article>
-<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/tools/main.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
