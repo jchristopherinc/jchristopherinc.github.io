@@ -1,0 +1,33 @@
+---
+layout: default
+title: Why traffic jams appear from nowhere
+permalink: /tools/traffic-jam/
+excerpt: "Put 22 cars on a ring road with no lights and no crash, and watch a jam appear by itself and roll backwards."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<article class="tool" data-tool="traffic-jam">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Why traffic jams appear from nowhere</h1><p class="lede">You crawl for ten minutes, then the road clears. No crash, no roadworks. So what was it?</p></header>
+  <noscript><p>This lesson needs JavaScript to drive the cars.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">22 cars drive round a circle at the same speed. No lights, no junctions, no crash. What happens?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1">A jam, made of nothing</h2><p class="lesson__say">Researchers in Japan tried this with real cars in 2008. Everyone was told to hold about 30 km/h. Soon some had to stop, and the jam rolled backwards while the cars drove forwards.</p><a class="text-link" href="https://doi.org/10.1088/1367-2630/10/3/033001" target="_blank" rel="noopener noreferrer">Source: Sugiyama and others, 2008</a>
+      <div class="field lesson__gap"><label for="tj-cars">Cars on the ring <b id="tj-cars-now"></b></label><input type="range" id="tj-cars" min="8" max="26" step="1" value="22"></div>
+      <p class="tool__buttons"><button type="button" class="button" id="tj-brake">Tap the brakes</button><button type="button" class="text-link" id="tj-calm" aria-pressed="false">Drive calmly</button></p>
+      <p class="lesson__say">You’re the car with the white outline. Calm means holding a steady speed and letting a gap open, instead of racing to close it.</p></div>
+    </section>
+    <section class="stage stage--night" id="gs-stage" aria-label="The ring road" hidden>
+      <h2 class="stage__big" id="tj-big"></h2>
+      <canvas class="ring" id="tj-ring" role="img" aria-label="Cars driving clockwise round a ring, coloured by speed"></canvas>
+      <ul class="key"><li><i style="background:#7be0b6"></i>Moving well</li><li><i style="background:#ffe07a"></i>Slowing</li><li><i style="background:#ffb0d6"></i>Crawling</li><li><i style="background:#ff6b57"></i>Almost stopped</li></ul>
+      <p class="strip__name">The road unrolled. Time runs down the page, so a jam rolling backwards slants to the left.</p>
+      <canvas class="strip" id="tj-strip" role="img" aria-label="The position of every car over the last minute"></canvas>
+      <p class="tool__buttons"><button type="button" class="button" id="tj-play">Pause</button><span id="tj-time"></span></p>
+      <dl class="figures"><div><dt>Average speed</dt><dd id="tj-average"></dd></div><div><dt>Slowest car</dt><dd id="tj-slowest"></dd></div></dl>
+      <p id="tj-say" role="status"></p>
+    </section>
+  </div>
+  <p class="tool__note">The ring is 230 metres, the same as the real one, and plays at four times normal speed. The drivers follow a simple rule that I tuned to behave like that experiment, so the exact tipping point here isn’t a law of nature. The calm driver is a real idea too. In a <a href="https://arxiv.org/abs/1705.01693" target="_blank" rel="noopener noreferrer">later experiment</a>, one carefully driven car was enough to smooth out the waves.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/traffic-jam.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

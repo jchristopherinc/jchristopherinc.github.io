@@ -244,6 +244,53 @@ export const tools = [
       const { foot, FEET, SOURCES } = await import('../tools/keeladi-finds.mjs'); const list = n === undefined ? Array.from({ length: FEET }, (_, i) => i + 1) : [n];
       return { note: 'Finds come from different trenches, so equal depth is not equal age. The dating of the site is disputed. Soil layers are from trench YC1, and their edges are approximate.', feet: list.map(foot).map((f) => ({ foot: f.n, centimetres: [round(f.from * 100, 0), round(f.to * 100, 0)], layers: f.layers.map(({ name, soil, finds }) => ({ name, soil, finds })), finds: f.finds.map((find) => ({ name: find.name, metres: find.depth, trench: find.trench, about: find.say, ...(find.date ? { carbonDate: find.date } : {}), source: SOURCES[find.source].url })) })), lesson: new URL('tools/keeladi/', site).href };
     }
+  },
+  {
+    name: 'get_tamil_letter_history', title: 'How a Tamil letter changed',
+    description: 'Get the dates covered by the lesson on how 18 Tamil consonants changed from Tamil-Brahmi into modern Tamil and Vatteluttu. Optionally converts a name or word, typed in Tamil or English letters, into Tamil-Brahmi.',
+    inputSchema: object({ word: { type: 'string', description: 'A name or word in Tamil or English letters.', maxLength: 40 } }),
+    execute: async ({ word = '' } = {}) => {
+      if (typeof word !== 'string' || word.length > 40) throw new RangeError('word must be text of up to 40 characters.');
+      const { LETTERS, TAMIL_YEARS, ROUND_YEARS, toTamil, toBrahmi } = await import('../tools/tamil-letters-data.mjs'); const tamil = /[a-z]/i.test(word) ? toTamil(word) : word.trim();
+      return { note: 'Shapes are redrawn by hand from the chart in Unicode document L2/16-068. Years are the middle of the centuries shown. Spelling from English letters is a rough guess.', letters: LETTERS.map((l) => ({ letter: l.now, sound: l.say })), tamilStops: TAMIL_YEARS, vatteluttuStops: ROUND_YEARS, ...(tamil ? { tamil, tamilBrahmi: toBrahmi(tamil) } : {}), source: 'https://unicode.org/L2/L2016/16068-vatteluttu.pdf', lesson: new URL('tools/tamil-letters/', site).href };
+    }
+  },
+  {
+    name: 'simulate_pepper_voyage', title: 'A pepper ship from Muziris to Rome',
+    description: 'Simulate a Roman-era voyage carrying pepper from Muziris in Kerala to Rome. Returns each leg, the days spent waiting for the monsoon or for spring, and the arrival date.',
+    inputSchema: object({ month: int('Month the ship is ready to leave. 1 is January.', 1, 12) }, ['month']),
+    execute: async ({ month } = {}) => {
+      const { voyage, date } = await import('../tools/voyage.mjs'); const trip = voyage(month - 1);
+      return { note: 'A model. Times follow Pliny for the outward trip and assume the return took as long. The sail to Rome is a modern estimate.', readyOn: date(trip.start), arrives: date(trip.end), totalDays: trip.days, daysWaiting: trip.waiting, legs: trip.legs.map(({ kind, days, say }) => ({ kind, days, about: say })), lesson: new URL('tools/pepper-route/', site).href };
+    }
+  },
+  {
+    name: 'simulate_outbreak', title: 'Spread a disease through a town',
+    description: 'Simulate outbreaks of flu, polio or measles in a town of 1,000 people with a chosen share vaccinated. Returns the average number who catch it over 20 runs and the share needed to stop it spreading.',
+    inputSchema: object({ disease: { type: 'string', enum: ['flu', 'polio', 'measles'], description: 'Which disease.' }, vaccinatedPercent: num('Share of people vaccinated.', 0, 100) }, ['disease', 'vaccinatedPercent']),
+    execute: async ({ disease, vaccinatedPercent } = {}) => {
+      const { DISEASES, PEOPLE, FIRST, needed, outbreak } = await import('../tools/epidemic.mjs'); if (!Object.hasOwn(DISEASES, disease)) throw new RangeError('disease must be flu, polio or measles.'); if (!(vaccinatedPercent >= 0 && vaccinatedPercent <= 100)) throw new RangeError('vaccinatedPercent must be from 0 to 100.');
+      const { r0 } = DISEASES[disease]; const runs = Array.from({ length: 20 }, () => outbreak({ r0, vaccinated: vaccinatedPercent / 100 }).caught);
+      return { note: 'A teaching model with random mixing and a vaccine that always works. Not medical advice.', people: PEOPLE, illAtStart: FIRST, eachCouldInfect: r0, averageCaught: round(runs.reduce((a, b) => a + b) / runs.length, 0), fewest: Math.min(...runs), most: Math.max(...runs), vaccinatedPercentToStopIt: round(needed(r0) * 100, 0), lesson: new URL('tools/outbreak/', site).href };
+    }
+  },
+  {
+    name: 'simulate_traffic_jam', title: 'Cars on a ring road',
+    description: 'Simulate cars on a 230 metre ring road after one driver taps the brakes, and report whether the slowdown fades or becomes a jam. Can include one calm driver who holds a steady speed.',
+    inputSchema: object({ cars: int('Cars on the ring.', 8, 26), calmDriver: { type: 'boolean', description: 'Whether one driver holds a steady speed for the second half.' } }, ['cars']),
+    execute: async ({ cars, calmDriver = false } = {}) => {
+      if (!Number.isInteger(cars) || cars < 8 || cars > 26) throw new RangeError('cars must be a whole number from 8 to 26.'); const { settle } = await import('../tools/ring-road.mjs'); const end = settle(cars, { seconds: 480, calm: calmDriver === true });
+      return { note: 'A simple driver model tuned to behave like the 2008 experiment by Sugiyama and others.', jam: end.slowest < 6, averageKmh: round(end.average, 1), slowestKmh: round(end.slowest, 1), fastestKmh: round(end.fastest, 1), lesson: new URL('tools/traffic-jam/', site).href };
+    }
+  },
+  {
+    name: 'calculate_rupee_value', title: 'What old rupees are worth',
+    description: 'Calculate how inflation in India changed what an amount of rupees could buy between two years from 1960 to 2025, using World Bank consumer prices.',
+    inputSchema: object({ amount: num(`Amount ${rupees}.`, 1, 1e12), fromYear: int('Starting year.', 1960, 2025), toYear: int('Ending year. 2025 when left out.', 1960, 2025) }, ['amount', 'fromYear']),
+    execute: async ({ amount, fromYear, toYear } = {}) => {
+      const { LAST, SOURCE, buys, needs, between } = await import('../tools/rupee.mjs'); const to = toYear ?? LAST; if (!(amount >= 1 && amount <= 1e12)) throw new RangeError('amount must be from 1 to 1,000,000,000,000.'); const worth = buys(amount, fromYear, to); if (to < fromYear) throw new RangeError('toYear must not be before fromYear.'); const sum = between(fromYear, to);
+      return { note: 'Based on average consumer prices. Personal costs differ.', fromYear, toYear: to, sameMoneyBuys: round(worth), neededForSameThings: round(needs(amount, fromYear, to)), averageRisePercent: round(sum.rate, 1), ...(sum.worst ? { fastestYear: { year: sum.worst.year, risePercent: round(sum.worst.rise, 1) } } : {}), source: SOURCE, lesson: new URL('tools/rupee-value/', site).href };
+    }
   }
 ];
 

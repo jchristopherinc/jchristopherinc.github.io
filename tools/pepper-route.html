@@ -1,0 +1,34 @@
+---
+layout: default
+title: Where the pepper went
+permalink: /tools/pepper-route/
+excerpt: "Sail a ship full of pepper from Muziris in Kerala to ancient Rome. Leave in the wrong month and you wait for the wind."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<article class="tool" data-tool="pepper-route">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>Where the pepper went</h1><p class="lede">About 2,000 years ago, Rome couldn’t get enough of Kerala’s pepper. Can you get it there?</p></header>
+  <noscript><p>This voyage needs JavaScript to set sail.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">It’s June. Your ship is at Muziris, in Kerala, packed with pepper for Rome. When can you leave?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1">The wind decides</h2><p class="lesson__say">From June to September, the monsoon blows towards India. That’s how the ships arrived. To get home, they waited for it to turn around.</p><a class="text-link" href="https://www.attalus.org/translate/pliny_hn6b.html" target="_blank" rel="noopener noreferrer">Source: Pliny, Natural History 6.26</a>
+      <p class="lesson__mark lesson__gap">When is your ship ready?</p><div class="chips chips--months" id="pr-months" role="group" aria-label="Month your ship is ready"></div>
+      <ol class="shiplog" id="pr-log"></ol></div>
+    </section>
+    <section class="stage stage--blue" id="gs-stage" aria-label="The voyage" hidden>
+      <div class="voyage__top"><h2 class="stage__big" id="pr-date"></h2><p id="pr-count"></p></div>
+      <svg class="map" viewBox="0 0 888 510" role="img" aria-label="Map from Rome to Kerala, with the route by the Red Sea and the Nile"><g id="pr-land"></g><g id="pr-wind"></g><g id="pr-towns"></g><g id="pr-ship"><g class="ship"><path d="M-26 4H26Q20 20 8 20H-10Q-22 20-26 4z" fill="#17183b"/><path d="M-2 2V-30" stroke="#17183b" stroke-width="4"/><path d="M2-30Q26-18 20-2H2z" fill="#ff6b57" stroke="#17183b" stroke-width="3"/></g><path class="camel" d="M-24 20V2Q-22-12-12-6Q-4-24 4-6Q14-8 16-2L22-20H32V-13H27L22 6V20H16V8H-18V20z" fill="#17183b"/></g></svg>
+      <p class="voyage__wind" id="pr-breeze"></p>
+      <p class="tool__buttons"><button type="button" class="button" id="pr-go">Set sail</button></p>
+      <p id="pr-end" role="status"></p>
+    </section>
+  </div>
+  <div class="afterdig">
+    <section><h2>Was it worth it?</h2><p>Pliny gives the Roman price of black pepper as 4 denarii a pound. Long pepper was 15. He couldn’t see why people went all the way to India for something that’s just sharp.</p><p><a class="text-link" href="https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_12" target="_blank" rel="noopener noreferrer">Source: Pliny, Natural History 12.14</a></p></section>
+    <section><h2>Some never made it</h2><p>At Berenike, the Red Sea port, archaeologists found an Indian storage jar sunk into a temple floor. It still had about 7.5 kilos of peppercorns in it.</p><p><a class="text-link" href="https://www1.udel.edu/researchmagazine/issue/vol3_no1_humanities/secrets_of_berenike.html" target="_blank" rel="noopener noreferrer">Source: University of Delaware</a></p></section>
+    <section><h2>One ship’s cargo</h2><p>A contract on papyrus survives for a ship called the Hermapollon. Its load from Muziris was worth around 9 million sesterces.</p><p><a class="text-link" href="https://en.wikipedia.org/wiki/Muziris" target="_blank" rel="noopener noreferrer">Source: Wikipedia, Muziris</a></p></section>
+  </div>
+  <p class="tool__note">Pliny gives 40 days for the ocean crossing and 30 for the Red Sea, but for ships going out to India. I’ve assumed the trip home took as long. His 12 days each for the desert and the Nile are also for the way out. The 55 days to Rome is the middle of a <a href="https://www.romanports.org/en/articles/human-interest/156-winter-shipping.html" target="_blank" rel="noopener noreferrer">50 to 60 day estimate</a> for sailing against the wind, and the winter closure follows the Roman writer Vegetius. Real voyages varied a lot. The coastlines are rough.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/pepper-route.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

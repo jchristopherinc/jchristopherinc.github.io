@@ -1,0 +1,32 @@
+---
+layout: default
+title: How Tamil letters changed
+permalink: /tools/tamil-letters/
+excerpt: "Watch a Tamil letter change shape over 2,000 years, and see your name in the script found on the pots at Keeladi."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<style>@font-face{font-family:"Brahmi";src:url("{{ '/assets/fonts/NotoSansBrahmi-Regular.ttf' | relative_url }}") format("truetype");font-display:swap}</style>
+<article class="tool" data-tool="tamil-letters">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>How Tamil letters changed</h1><p class="lede">One old script, two branches, and 2,000 years of handwriting.</p></header>
+  <noscript><p>This lesson needs JavaScript to draw the letters.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">About 2,000 years ago, Tamil had a letter shaped like a plus sign. Which letter is it today?</h2><p class="ask__glyph" aria-hidden="true">𑀓</p><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1">The plus sign became க</h2><p class="lesson__say">People carved it, then wrote it faster, and curves crept in. Along the way the script split in two. One branch became the Tamil you read now. The other, Vatteluttu, faded out.</p><a class="text-link" href="https://unicode.org/L2/L2016/16068-vatteluttu.pdf" target="_blank" rel="noopener noreferrer">Source: Unicode document L2/16-068</a>
+      <p class="lesson__mark lesson__gap">Pick a letter</p><div class="letters" id="tl-letters" role="group" aria-label="Letters" lang="ta"></div>
+      </div>
+    </section>
+    <section class="stage stage--butter" id="gs-stage" aria-label="The letter through time" hidden>
+      <h2 class="stage__big" id="tl-year"></h2>
+      <div class="branches"><figure><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path id="tl-tamil"/></svg><figcaption>Towards Tamil</figcaption></figure><figure id="tl-old"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path id="tl-round"/></svg><figcaption>Towards Vatteluttu</figcaption></figure></div>
+      <div class="field"><label for="tl-time">Move through time</label><input type="range" id="tl-time" min="-200" max="2000" step="any" value="-200"></div>
+      <p class="tool__buttons"><button type="button" class="button" id="tl-play">Play</button><span class="branches__now">Today: <b lang="ta" id="tl-today"></b> <span id="tl-sound"></span></span></p>
+      <p id="tl-say" role="status"></p>
+    </section>
+  </div>
+  <section class="nameplate" aria-labelledby="tl-name-title"><div><h2 id="tl-name-title">Your name on a pot</h2><p>At Keeladi, people scratched their names on pots in this script. Type yours in English or Tamil.</p><div class="later"><label for="tl-name">Your name</label><input id="tl-name" type="text" maxlength="24" autocomplete="off" value="Christopher"></div><p class="nameplate__rough" id="tl-rough">I’m guessing the Tamil spelling from the English one. If it’s off, type it in Tamil instead.</p></div>
+  <div class="nameplate__pot" aria-live="polite"><p class="nameplate__old" id="tl-brahmi"></p><p lang="ta" id="tl-spelt"></p></div></section>
+  <p class="tool__note">I redrew the letter shapes by hand from a published chart. The stops are the 7th, 11th and 20th centuries for Tamil, and the 9th and 17th for Vatteluttu. What you see between them is a computer blending one shape into the next, not a real historical letter. Scholars still argue about exactly when and how the scripts split. Your name stays on this page.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/tamil-letters.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

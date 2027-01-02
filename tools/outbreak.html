@@ -1,0 +1,33 @@
+---
+layout: default
+title: How a disease spreads
+permalink: /tools/outbreak/
+excerpt: "Start an outbreak in a town of 1,000, choose how many people are vaccinated, and see whether it takes off or fizzles out."
+---
+<link rel="stylesheet" href="{{ '/assets/css/tools.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<article class="tool" data-tool="outbreak">
+  <header><a class="text-link" href="{{ '/tools/' | relative_url }}">All tools</a><h1>How a disease spreads</h1><p class="lede">A town of 1,000. Five people wake up ill. What happens next is partly up to you.</p></header>
+  <noscript><p>This lesson needs JavaScript to run its simulation.</p></noscript>
+  <div class="tool__grid">
+    <section class="lesson" aria-label="Lesson">
+      <div id="gs-guess"><h2 class="ask">Measles is one of the most catching diseases there is. How many people need the vaccine to stop it spreading?</h2><div class="options" id="gs-options"></div></div>
+      <div id="gs-open" hidden><p class="lesson__mark" id="gs-mark"></p>
+      <h2 class="ask" id="gs-title" tabindex="-1">Around 95%</h2><p class="lesson__say">In a town where nobody is immune, one person with measles can infect 12 to 18 others. To stop that, almost everyone they meet has to be a dead end.</p><a class="text-link" href="https://www.who.int/news/item/28-11-2025-measles-deaths-down-88--since-2000--but-cases-surge" target="_blank" rel="noopener noreferrer">Source: WHO, 2025</a>
+      <p class="lesson__mark lesson__gap">Pick a disease</p><div class="chips" id="ob-disease" role="group" aria-label="Disease"><button type="button" value="flu" aria-pressed="false">Flu</button><button type="button" value="polio" aria-pressed="false">Polio</button><button type="button" value="measles" aria-pressed="true">Measles</button></div>
+      <div class="field lesson__gap"><label for="ob-vaccinated">People vaccinated <b id="ob-vaccinated-now"></b></label><input type="range" id="ob-vaccinated" min="0" max="100" step="1" value="50"></div>
+      <dl class="figures"><div><dt>Each ill person could infect</dt><dd id="ob-each"></dd></div><div><dt>Vaccinated to stop it</dt><dd id="ob-need"></dd></div></dl></div>
+    </section>
+    <section class="stage stage--pink" id="gs-stage" aria-label="The outbreak" hidden>
+      <h2 class="stage__big" id="ob-big"></h2>
+      <canvas class="town" id="ob-town" role="img" aria-label="A thousand dots, one for each person"></canvas>
+      <ul class="key"><li><i style="background:#23265c"></i>Vaccinated</li><li><i style="background:#fff"></i>Not vaccinated</li><li><i style="background:#ff3d24"></i>Ill now</li><li><i style="background:#c77aa0"></i>Had it</li></ul>
+      <svg class="curve" viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="Number of people ill in each round"><path id="ob-curve" fill="none" stroke="#17183b" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+      <p class="axis"><span>People ill at once</span><span id="ob-round"></span></p>
+      <p class="tool__buttons"><button type="button" class="button" id="ob-go">Start</button></p>
+      <dl class="figures"><div><dt>Unvaccinated people who caught it</dt><dd id="ob-caught"></dd></div></dl>
+      <p id="ob-say" role="status"></p>
+    </section>
+  </div>
+  <p class="tool__note">A round is the time it takes one person to pass it on, which is days or weeks depending on the disease. This toy town is simpler than life. Anyone can meet anyone, the vaccine always works, and nobody stays home. Measles and polio use the middle of the ranges in <a href="https://www.scientificamerican.com/article/the-unforgiving-math-that-stops-epidemics/" target="_blank" rel="noopener noreferrer">Scientific American</a>, 12 to 18 and 5 to 7. Flu uses 1.3, and varies a lot by year. It’s here to explain an idea, not to give medical advice.</p>
+</article>
+<script type="module" src="{{ '/assets/tools/outbreak.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -12,3 +12,10 @@ export function guess(options, right, done) {
     });
   });
 }
+// A slider that fills as it moves, with its value written in the label.
+export function slide(id, label, moved) {
+  const input = $(id); const paint = () => { input.style.setProperty('--at', `${(input.value - input.min) / (input.max - input.min) * 100}%`); const words = label(Number(input.value)); if ($(`${id}-now`)) text(`${id}-now`, words); input.setAttribute('aria-valuetext', words); };
+  input.addEventListener('input', () => { paint(); moved(Number(input.value)); }); paint(); return { get value() { return Number(input.value); }, set value(v) { input.value = v; paint(); } };
+}
+// A row of buttons where one is picked.
+export function pick(id, chosen) { $(id).addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; for (const other of $(id).querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button)); chosen(button.value); }); }
