@@ -17,8 +17,8 @@ test('names are spelt in Tamil and in Brahmi', () => {
   assert.equal(toBrahmi('தமிழ்'), '\u{11022}\u{1102b}\u{1103a}\u{11035}\u{11046}\u200c'); assert.equal(toBrahmi('abc'), '');
 });
 test('the pepper ship waits for the right wind', () => {
-  assert.equal(wind(200), 'india'); assert.equal(wind(350), 'arabia'); assert.equal(waitForMonsoon(0), 0); assert.equal(voyage(5).legs[0].days, 153); assert.equal(date(voyage(5).end), '4 May');
-  for (let m = 0; m < 12; m++) { const t = voyage(m); assert.equal(t.legs.reduce((s, l) => s + l.days, 0), t.days); assert.equal(t.days - t.waiting, 149); const sea = t.legs.find((l) => l.place === 'sea'); for (const d of [0, 39]) assert.equal(wind(sea.from + d), 'arabia'); }
+  assert.equal(wind(200), 'india'); assert.equal(wind(350), 'arabia'); assert.equal(waitForMonsoon(0), 0); assert.equal(voyage(5).legs[0].days, 153); assert.equal(date(voyage(5).end), '12 May');
+  for (let m = 0; m < 12; m++) { const t = voyage(m); assert.equal(t.legs.reduce((s, l) => s + l.days, 0), t.days); assert.equal(t.days - t.waiting, 157); const sea = t.legs.find((l) => l.place === 'sea'); for (const d of [0, 39]) assert.equal(wind(sea.from + d), 'arabia'); }
   assert.throws(() => voyage(12), RangeError); for (const k of Object.keys(ROUTE)) assert.ok(along(k, .5).every(Number.isFinite));
 });
 test('enough vaccination stops an outbreak', () => {
@@ -34,7 +34,7 @@ test('a rupee note shrinks with prices', () => {
   assert.equal(price(2010), 100); assert.equal(Y0, 1960); assert.equal(LAST, 2025); near(buys(100, 1990, 2025), 9.85); near(needs(100, 1990, 2025), 1015.57); near(between(1990, 2025).rate, 6.85); assert.equal(between(1960, 2025).worst.year, 1974); assert.equal(halved(1990), 1998); assert.equal(halved(2020), null); assert.throws(() => price(2026), RangeError);
 });
 test('agents can use the five new lessons', async () => {
-  assert.equal((await run('get_tamil_letter_history', { word: 'தமிழ்' })).tamilBrahmi, toBrahmi('தமிழ்')); assert.equal((await run('simulate_pepper_voyage', { month: 6 })).arrives, '4 May'); assert.equal((await run('simulate_outbreak', { disease: 'measles', vaccinatedPercent: 100 })).averageCaught, 0);
+  assert.equal((await run('get_tamil_letter_history', { word: 'தமிழ்' })).tamilBrahmi, toBrahmi('தமிழ்')); assert.equal((await run('simulate_pepper_voyage', { month: 6 })).arrives, '12 May'); assert.equal((await run('simulate_outbreak', { disease: 'measles', vaccinatedPercent: 100 })).averageCaught, 0);
   assert.equal((await run('simulate_traffic_jam', { cars: 22 })).jam, true); assert.equal((await run('simulate_traffic_jam', { cars: 22, calmDriver: true })).jam, false); assert.equal((await run('calculate_rupee_value', { amount: 100, fromYear: 1990 })).sameMoneyBuys, 9.85);
   await assert.rejects(run('simulate_pepper_voyage', { month: 13 }), RangeError); await assert.rejects(run('simulate_outbreak', { disease: 'plague', vaccinatedPercent: 5 }), RangeError); await assert.rejects(run('calculate_rupee_value', { amount: 100, fromYear: 2020, toYear: 2000 }), RangeError);
 });

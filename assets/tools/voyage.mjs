@@ -15,7 +15,7 @@ export function voyage(month) {
   add('wait', 'muziris', waitForMonsoon(day), wind(day) === 'arabia' ? 'Too late to go. The wind would turn before you got across, so you wait for the next one.' : 'Stuck at Muziris, waiting for the wind to turn.');
   add('sail', 'sea', 40, 'Across the open Arabian Sea with the wind behind you.'); add('sail', 'red', 30, 'Up the Red Sea to Berenike.');
   add('walk', 'desert', 12, 'Camels across the desert, mostly by night.'); add('sail', 'nile', 12, 'Down the Nile to Alexandria.');
-  add('wait', 'alexandria', waitForMediterranean(day), 'Stuck in Alexandria. Few captains risk the Mediterranean in winter.'); add('sail', 'med', 55, 'To Rome, against the wind most of the way.');
+  add('wait', 'alexandria', waitForMediterranean(day), 'Stuck in Alexandria. Few captains risk the Mediterranean in winter.'); add('sail', 'med', 63, 'To Rome, against the wind most of the way.');
   return { start, end: day, days: day - start, waiting: legs.filter((l) => l.kind === 'wait').reduce((sum, l) => sum + l.days, 0), legs };
 }
 // Rough coastlines as [longitude, latitude], drawn by eye for this map.
